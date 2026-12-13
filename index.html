@@ -71,6 +71,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .top{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
 .sabar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:29;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s;pointer-events:none}
 html.past .sabar{opacity:1}
+html.dlgopen,html.dlgopen body{overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain}
+.frd{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}
 .top::before{content:'';position:absolute;left:0;right:0;top:-12px;height:calc(100% + 22px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line);opacity:0;transition:opacity .25s;pointer-events:none}
 .top.solid::before{opacity:1}
 .top.solid .tbar>*{box-shadow:none}
@@ -574,7 +577,7 @@ i.st{width:8px;height:8px;border-radius:50%;margin-left:auto}.st.ok{background:v
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.tf{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--mut)}.tf.w,.tck.w{grid-column:1/-1}
 .tf input,.tf select{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:500}.tf input:focus,.tf select:focus{outline:2px solid var(--blue);outline-offset:0}
 .tck{display:flex;gap:10px;align-items:center;font-weight:700}.tck input{width:20px;height:20px;accent-color:var(--blue)}.terr{min-height:1.4em;margin:10px 0 0;color:var(--bad);font-weight:700;font-size:14.5px}
-@media(max-width:700px){.tdlg{width:100vw;height:100dvh;border-radius:0}.thd{padding:16px 16px 6px}.thd h2{font-size:25px}.ttabs{margin:6px 12px 0;gap:2px}.ttabs button{flex:1 1 auto;padding:0 8px;font-size:13.5px}.tbody{padding:14px 14px 32px}.tstats{grid-template-columns:1fr 1fr}.tstats b{font-size:22px}.tgrid{grid-template-columns:1fr 1fr}.tcal{grid-template-columns:1fr}.cd{min-height:46px}.tbk{flex-wrap:wrap}.tbr{flex-direction:row;align-items:center;width:100%;justify-content:space-between;padding-left:52px}}
+@media(max-width:700px){.tdlg{width:100vw;height:100dvh;border-radius:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.thd{padding:16px 16px 6px}.thd h2{font-size:25px}.ttabs{margin:6px 12px 0;gap:2px}.ttabs button{flex:1 1 auto;padding:0 8px;font-size:13.5px}.tbody{padding:14px 14px 32px}.tstats{grid-template-columns:1fr 1fr}.tstats b{font-size:22px}.tgrid{grid-template-columns:1fr 1fr}.tcal{grid-template-columns:1fr}.cd{min-height:46px}.tbk{flex-wrap:wrap}.tbr{flex-direction:row;align-items:center;width:100%;justify-content:space-between;padding-left:52px}}
 @media(max-width:420px){.tgrid{grid-template-columns:1fr}}
 </style>
 <dialog id="acct" class="adlg" aria-labelledby="attl"><div class="thd"><div><h2 id="attl">Dein Konto</h2></div><button class="tx" data-aact="close" aria-label="Schließen">×</button></div><div class="abody"></div></dialog>
@@ -1858,7 +1861,7 @@ function navSet(){let k='';if(adlg.open)k='acct';else if(tdlg.open)k='reise';els
  document.querySelectorAll('.top nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));$('#acctbtn').classList.toggle('on',k==='acct');
  document.documentElement.classList.toggle('past',$('#karte').getBoundingClientRect().bottom<60)}
 let navR=0;addEventListener('scroll',()=>{if(!navR)navR=requestAnimationFrame(()=>{navR=0;navSet()})},{passive:true});addEventListener('resize',navSet);
-const navMo=new MutationObserver(navSet);[tdlg,adlg].forEach(d=>navMo.observe(d,{attributes:true,attributeFilter:['open']}));navSet();
+const navMo=new MutationObserver(()=>{document.documentElement.classList.toggle('dlgopen',!!document.querySelector('dialog[open]'));navSet()});document.querySelectorAll('dialog').forEach(d=>navMo.observe(d,{attributes:true,attributeFilter:['open']}));navSet();
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-anm]');if(!f)return;e.preventDefault();const n=cpClean(f.elements.nm.value,30);
  if(!n){toast('Bitte gib einen Namen ein.');return}S.nm=n;save();if(tdlg.open)tripRender();toast(`Gespeichert: Deine Freunde sehen dich als ${n}.`)});
 /* Freunde im Konto-Fenster */
