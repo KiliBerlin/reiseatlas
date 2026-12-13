@@ -56,6 +56,7 @@ a{color:var(--blue)}
 .gdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.gdots i.on{background:#fff}
 @media(max-width:700px){.stop .gstrip{grid-column:1/-1}.gth{width:80px;height:54px}.gbtn{width:42px;height:42px;font-size:20px}.gbtn.p{left:6px}.gbtn.n{right:6px}.gbtn.x{top:-52px;right:0}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.anm input.need{outline:2px solid var(--coral);outline-offset:1px}.fnmw{display:block;margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -1542,8 +1543,10 @@ function meId(){if(!S.me){S.me='u'+Date.now().toString(36)+Math.random().toStrin
 function shareData(){const sch=schedule(),ids=new Set(S.stops.map(s=>s.id));
  return {v:1,id:meId(),nm:cpClean(S.nm||'',30),s:S.stops.map((s,i)=>[s.id,iso(sch[i].ci),iso(sch[i].co)]),cp:(S.cp||[]).filter(o=>ids.has(o.id)).map(o=>({id:o.id,n:o.n,lat:+(+o.lat).toFixed(3),lon:+(+o.lon).toFixed(3),c:o.c}))}}
 const shareUrl=()=>SITE+'#r='+b64e(JSON.stringify(shareData()));
+function nmAsk(then){if(!tdlg.open||!tdlg.querySelector('[data-anm]'))openTrip('fr');const i=tdlg.querySelector('[data-anm] input');window.nmThen=then||null;if(!i){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null||!cpClean(n,30))return true;S.nm=cpClean(n,30);save();return false}
+ i.scrollIntoView({block:'center',behavior:'smooth'});i.classList.add('need');setTimeout(()=>i.focus(),250);toast('Gib zuerst deinen Namen ein und tippe auf „Speichern“.');return true}
 async function shareRoute(){if(!S.stops.length){toast('Plane zuerst ein paar Stopps, dann kannst du die Route teilen.');return}
- if(!S.nm){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null)return;S.nm=cpClean(n,30);save()}
+ if(!S.nm&&nmAsk(shareRoute))return;
  const url=shareUrl(),sch=schedule(),text=`${S.nm?S.nm+'s':'Meine'} Route durch Südostasien: ${S.stops.length} Stopps, ${dR(iso(sch[0].ci),iso(sch[sch.length-1].co))}. Öffne den Link und speichere mich als Mitreisende(n), dann siehst du, wo wir uns treffen können.`;
  await shareLink(url,text,'Meine Route im Reiseatlas')}
 async function shareLink(url,text,title){const app=appB();if(app){app.postMessage({type:'share',url,text});return}
@@ -1586,19 +1589,21 @@ function showShared(d){fIn=d;const st=frStops(d),known=(S.fr||[]).some(f=>f.id==
  fdlg.querySelector('.fbody').innerHTML=mine?`<h2>Das ist deine eigene Route</h2><p>Diesen Link kannst du an Freunde schicken. Wenn sie ihn öffnen, können sie dich als Mitreisende(n) speichern.</p><div class="trow"><button class="btn" data-fact="x">OK</button></div>`
  :`<p class="fkick">Geteilte Route</p><h2>${esc(d.nm)}</h2><p class="fsub">${st.length} Stopps · ${dR(st[0].ci,st[st.length-1].co)} · ${esc(cs.join(', '))}</p>
  <ol class="flist">${st.map(s=>`<li><i style="background:${CCOL[s.c]}"></i><b>${esc(s.n)}</b><span>${dR(s.ci,s.co)}</span></li>`).join('')}</ol>
+ <label class="tf fnmw"><span>Name dieser Person</span><input class="fnm" maxlength="30" autocomplete="off" placeholder="z. B. Anna" value="${esc((n=>n==='Mitreisende(r)'?'':n)(known?((S.fr||[]).find(f=>f.id===d.id).nm):d.nm))}"></label>
  <div class="fbtns"><button class="btn" data-fact="add">${known?'Mitreisende(n) aktualisieren':'Als Mitreisende(n) speichern'}</button><button class="ghost" data-fact="adopt">Als meine Route übernehmen</button><button class="ghost" data-fact="x">Schließen</button></div>
  <p class="small">Mitreisende erscheinen gestrichelt auf deiner Karte. Unter „Meine Reise › Freunde“ siehst du, wann ihr am selben Ort seid. Alles bleibt auf deinem Gerät.</p>
  ${ios?`<p class="small"><a href="reiseatlas://app/index.html#r=${location.hash.slice(3)}">In der Reiseatlas-App öffnen</a></p>`:''}`;
  if(!fdlg.open)fdlg.showModal()}
 fdlg.addEventListener('click',e=>{if(e.target===fdlg){fdlg.close();return}const b=e.target.closest('[data-fact]');if(!b)return;const a=b.dataset.fact;
- if(a==='add'&&fIn){const up=addFriend(fIn);fdlg.close();toast(`${fIn.nm} ${up?'aktualisiert':'gespeichert'} ✓`);openTrip('fr')}
+ if(a==='add'&&fIn){const ni=fdlg.querySelector('.fnm'),nn=ni&&cpClean(ni.value,30);if(nn)fIn.nm=nn;const up=addFriend(fIn);fdlg.close();toast(`${fIn.nm} ${up?'aktualisiert':'gespeichert'} ✓`);openTrip('fr')}
  else if(a==='adopt'&&fIn){fdlg.close();adoptRoute(fIn)}else fdlg.close()});
 fdlg.addEventListener('close',()=>{fIn=null;if(/^#r=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
 window.frFromHash=()=>{if(!/^#r=/.test(location.hash))return false;const d=parseShare(location.hash);if(d)showShared(d);else{toast('Dieser Link ist unvollständig oder beschädigt.');try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}return true};
 /* Tab „Freunde“ im Fenster „Meine Reise“ */
 window.frHTML=()=>{const F=S.fr||[];
  return `${window.liveHTML?liveHTML():''}<div class="finv"><h3>Mit Freunden planen</h3><p class="small">Schick deine Route als Link. Deine Freunde planen ihre Route im Reiseatlas und schicken dir ihren Link zurück. Dann siehst du hier, wann ihr am selben Ort oder im selben Land seid, und könnt Etappen zusammen reisen.</p>
- <div class="trow"><button class="btn" data-fact="share">${appB()?'Route teilen':'🔗 Meine Route teilen'}</button>${S.nm?`<button class="ghost sm" data-fact="name">Name: ${esc(S.nm)} ✎</button>`:''}</div>
+ <div class="trow"><button class="btn" data-fact="share">${appB()?'Route teilen':'🔗 Meine Route teilen'}</button></div>
+ <form class="anm" data-anm><label class="tf"><span>Dein Name, so sehen dich deine Freunde</span><input name="nm" maxlength="30" autocomplete="nickname" placeholder="Vorname oder Spitzname" value="${esc(S.nm||'')}"></label><button class="btn sm" type="submit">Speichern</button></form>
  <form class="fpaste" data-fpaste><label class="tf w"><span>Link von Freunden einfügen</span><input name="u" type="url" inputmode="url" placeholder="https://kiliberlin.github.io/reiseatlas/#r=…" autocomplete="off"></label><button class="ghost" type="submit">Öffnen</button></form></div>
  ${F.length?F.map((f,j)=>{const st=frStops(f),ov=overlaps(f),same=ov.filter(o=>o.same),near=ov.filter(o=>!o.same);
   return `<section class="fcard" style="--fc:${f.col}"><div class="fhd"><i></i><div><b>${esc(f.nm)}</b><small>${f.cl?'<span class="flive">● live</span> · ':''}${st.length} Stopps${st.length?' · '+dR(st[0].ci,st[st.length-1].co):''}</small></div>
@@ -1758,7 +1763,7 @@ async function cfLoad(){if(!sbOn||!ses||cfBusy)return;cfBusy=true;
 /* Einladungen */
 const invUrl=()=>SITE+'#f='+me.code+(S.nm?'.'+b64e(cpClean(S.nm,30)):'');
 async function invite(){if(!ses){adlg.dataset.mode='reg';openAcct();return}
- if(!S.nm){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null)return;S.nm=cpClean(n,30);save()}
+ if(!S.nm&&nmAsk(invite))return;
  try{await profNow()}catch(e){}if(!me.code){toast('Gerade keine Verbindung. Bitte gleich noch einmal versuchen.');return}
  await shareLink(invUrl(),`${S.nm} lädt dich in den Reiseatlas ein: Wir sehen unsere Reiserouten gegenseitig, live, und wann wir am selben Ort sind.`,'Einladung in den Reiseatlas')}
 window.invFromHash=()=>{const m=/^#f=([a-f0-9]{12})(?:\.([A-Za-z0-9_-]{1,80}))?$/.exec(location.hash);if(!m)return false;let nm='';try{nm=m[2]?cpClean(b64d(m[2]),30):''}catch(e){}
@@ -1862,7 +1867,7 @@ function navSet(){let k='';if(adlg.open)k='acct';else if(tdlg.open)k='reise';els
 let navR=0;addEventListener('scroll',()=>{if(!navR)navR=requestAnimationFrame(()=>{navR=0;navSet()})},{passive:true});addEventListener('resize',navSet);
 const navMo=new MutationObserver(()=>{document.documentElement.classList.toggle('dlgopen',!!document.querySelector('dialog[open]'));navSet()});document.querySelectorAll('dialog').forEach(d=>navMo.observe(d,{attributes:true,attributeFilter:['open']}));navSet();
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-anm]');if(!f)return;e.preventDefault();const n=cpClean(f.elements.nm.value,30);
- if(!n){toast('Bitte gib einen Namen ein.');return}S.nm=n;save();if(tdlg.open)tripRender();toast(`Gespeichert: Deine Freunde sehen dich als ${n}.`)});
+ if(!n){toast('Bitte gib einen Namen ein.');return}S.nm=n;save();if(tdlg.open)tripRender();toast(`Gespeichert: Deine Freunde sehen dich als ${n}.`);const nt=window.nmThen;window.nmThen=null;if(nt)setTimeout(nt,400)});
 /* Freunde im Konto-Fenster */
 window.acctFriends=()=>{if(!window.liveHTML)return '';const F=(S.fr||[]).filter(f=>f.cl);
  return `<div class="afr"><h3>Deine Freunde</h3>${F.length?`<ul class="afl">${F.map(f=>{const st=frStops(f);return `<li style="--fc:${f.col}"><i></i><div><b>${esc(f.nm)}</b><small><span class="flive">● live</span> · ${st.length?`${st.length} Stopps · ${dR(st[0].ci,st[st.length-1].co)}`:'noch keine Route'}</small></div></li>`}).join('')}</ul>`:'<p class="small">Noch niemand verbunden. Lade Freunde ein, dann seht ihr eure Routen gegenseitig, live.</p>'}
