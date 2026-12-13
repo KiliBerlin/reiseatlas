@@ -65,6 +65,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rtc.on{border-color:var(--blue);background:var(--blue);color:#fff}.rtc.on span{color:#dfe3ff}
 .rtc.add{justify-content:center;border-style:dashed;color:var(--blue);font-weight:700}
 .rtf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px}.rtf .tf{flex:1 1 180px;margin:0}
+.zoomctl .frbtn{position:relative;display:grid;place-items:center;color:var(--blue)}
+.zoomctl .frbtn.off{color:var(--mute,#5b628a)}.zoomctl .frbtn.off svg{opacity:.55}
+.frbtn .frdot{position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--bg)}.frbtn.off .frdot{background:#b8bdd6}
+.frpop{position:absolute;left:56px;bottom:0;width:min(290px,calc(100vw - 90px));padding:14px 14px 10px;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 18px 44px -16px #1a2690aa;border:1px solid var(--line);z-index:5}
+.frpop h3{margin:0 0 8px;font-size:1rem}.frpop label{display:flex;align-items:center;gap:10px;padding:8px 2px;font-weight:600;cursor:pointer}
+.frpop label.all{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+.frpop label i{width:18px;height:0;border-top:3px dashed var(--fc);flex:0 0 auto}
+.frpop input{width:20px;height:20px;accent-color:var(--blue);flex:0 0 auto}
+.frpop .frl[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.frpop .frm{display:block;width:100%;text-align:left;white-space:nowrap;margin-top:6px;padding:6px 2px;font-weight:700;color:var(--blue);background:none;border:0;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -310,7 +320,7 @@ h3.sub{font-size:19px;margin:18px 0 8px}
 <g id="pins"></g>
 </svg>
 <button id="back" class="chip" hidden>← Alle Länder</button>
-<div class="zoomctl"><button data-z="in" aria-label="Hineinzoomen">+</button><button data-z="out" aria-label="Herauszoomen">−</button><button data-z="home" aria-label="Ganze Karte zeigen" style="font-size:17px">⟲</button></div>
+<div class="zoomctl"><button data-z="in" aria-label="Hineinzoomen">+</button><button data-z="out" aria-label="Herauszoomen">−</button><button data-z="home" aria-label="Ganze Karte zeigen" style="font-size:17px">⟲</button><button class="frbtn" id="frbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="frpop" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 14c2.3.2 3.9 1.6 4.5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><i class="frdot" aria-hidden="true"></i></button><div class="frpop" id="frpop" role="dialog" aria-label="Routen von Freunden" hidden></div></div>
 <p class="chip ztip" id="ztip">Zum Zoomen Strg + Mausrad, zwei Finger oder + und −</p>
 <div class="hbot">
 <p class="chip hint"><b>Wohin soll es gehen?</b> Tippe ein Land an.</p>
@@ -1582,7 +1592,7 @@ function frHere(id,ci,co){const a=iso(ci),b=iso(co),me=PI[id],L=[];
  (S.fr||[]).forEach(f=>frStops(f).forEach(s=>{const d1=a>s.ci?a:s.ci,d2=b<s.co?b:s.co;if(d1<d2&&(s.id===id||km(s,me)<25))L.push(`<span class="frh" style="--fc:${f.col}">👥 ${esc(f.nm)} ist auch hier: ${dR(d1,d2)}</span>`)}));return L.join('')}
 window.frHere=frHere;
 /* Karte: Routen der Mitreisenden gestrichelt in ihrer Farbe */
-window.frSvg=()=>(S.fr||[]).filter(f=>f.show!==0).map(f=>{const pts=frStops(f).map(s=>P(s.lat,s.lon));let d='';
+window.frSvg=()=>S.frOff?'':(S.fr||[]).filter(f=>f.show!==0).map(f=>{const pts=frStops(f).map(s=>P(s.lat,s.lon));let d='';
  for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],dx=x2-x1,dy=y2-y1;if(!dx&&!dy)continue;d+=`M${x1} ${y1}Q${((x1+x2)/2+dy*.18).toFixed(1)} ${((y1+y2)/2-dx*.18).toFixed(1)} ${x2} ${y2}`}
  return `<g class="fr" style="--fc:${f.col}">${d?`<path d="${d}"/>`:''}${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}"/>`).join('')}</g>`}).join('');
 function addFriend(d){S.fr=S.fr||[];const i=S.fr.findIndex(f=>f.id===d.id),used=S.fr.map(f=>f.col);
@@ -1616,7 +1626,7 @@ window.frHTML=()=>{const F=S.fr||[];
  <form class="fpaste" data-fpaste><label class="tf w"><span>Link von Freunden einfügen</span><input name="u" type="url" inputmode="url" placeholder="https://kiliberlin.github.io/reiseatlas/#r=…" autocomplete="off"></label><button class="ghost" type="submit">Öffnen</button></form></div>
  ${F.length?F.map((f,j)=>{const st=frStops(f),ov=overlaps(f),same=ov.filter(o=>o.same),near=ov.filter(o=>!o.same);
   return `<section class="fcard" style="--fc:${f.col}"><div class="fhd"><i></i><div><b>${esc(f.nm)}</b><small>${f.cl?'<span class="flive">● live</span> · ':''}${st.length} Stopps${st.length?' · '+dR(st[0].ci,st[st.length-1].co):''}</small></div>
-  <label class="fsw"><input type="checkbox" data-fshow="${j}" ${f.show!==0?'checked':''}> Auf der Karte</label><button class="ghost sm" data-fact="rm" data-j="${j}" aria-label="${esc(f.nm)} entfernen">Entfernen</button></div>
+  <label class="fsw"><input type="checkbox" data-fshow="${j}" ${f.show!==0&&!S.frOff?'checked':''}> Auf der Karte</label><button class="ghost sm" data-fact="rm" data-j="${j}" aria-label="${esc(f.nm)} entfernen">Entfernen</button></div>
   ${!S.stops.length?'<p class="small">Plane deine eigene Route, dann erscheinen hier eure gemeinsamen Tage.</p>':!ov.length?`<p class="fnone">Eure Reisen überschneiden sich noch nicht. ${esc(f.nm)} ist ${st.length?dR(st[0].ci,st[st.length-1].co):''} unterwegs.</p>`:''}
   ${same.length?`<h4>🤝 Am selben Ort</h4><ul>${same.map(o=>`<li><b>${esc(o.a.n)}</b> · ${dR(o.d1,o.d2)} <span class="num">(${nN(o.d1,o.d2)} ${nN(o.d1,o.d2)===1?'Nacht':'Nächte'})</span></li>`).join('')}</ul>`:''}
   ${near.length?`<h4>📍 Im selben Land, an verschiedenen Orten</h4><ul>${near.map(o=>`<li>${dR(o.d1,o.d2)}: du in <b>${esc(o.a.n)}</b>, ${esc(f.nm)} in <b>${esc(o.b.n)}</b> <span class="num">(ca. ${o.k} km)</span></li>`).join('')}</ul>`:''}
@@ -1628,7 +1638,7 @@ tdlg.addEventListener('click',e=>{const b=e.target.closest('[data-fact]');if(!b)
  else if(a==='rm'&&F[j]){if(F[j].cl&&window.liveUnfriend){liveUnfriend(F[j]);return}if(confirm(`${F[j].nm} aus deinen Mitreisenden entfernen?`)){F.splice(j,1);update()}}
  else if(a==='adoptf'&&F[j])adoptRoute(F[j])
  else if(a==='rem'){S.rem=S.rem?0:1;save();appSync(true);tripRender();if(S.rem)toast('Erinnerungen sind an')}});
-tdlg.addEventListener('change',e=>{const k=e.target.dataset.fshow;if(k===undefined)return;const f=(S.fr||[])[+k];if(f){f.show=e.target.checked?1:0;save();drawRoute();declutter()}});
+tdlg.addEventListener('change',e=>{const k=e.target.dataset.fshow;if(k===undefined)return;const f=(S.fr||[])[+k];if(f){f.show=e.target.checked?1:0;if(e.target.checked)S.frOff=0;save();drawRoute();declutter();tripRender()}});
 tdlg.addEventListener('submit',e=>{const f=e.target.closest('[data-fpaste]');if(!f)return;e.preventDefault();const d=parseShare(f.u.value.trim());
  if(!d){toast('Das ist kein gültiger Reiseatlas-Link.');return}tdlg.close();showShared(d)});
 /* iPhone-App: Reisedaten für Widget und Erinnerungen */
@@ -1915,6 +1925,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!
  else if(a==='del'){const L=rtList();if(L.length<2)return;if(!confirm(`Route „${S.rnm}“ löschen? Das lässt sich nicht rückgängig machen.`))return;
   const di=S.rts.findIndex(x=>x.id===S.rid);S.rts=S.rts.filter(x=>x.id!==S.rid);rtApply(S.rts[Math.max(0,di-1)]);update();toast('Route gelöscht')}});
 window.rtNew=rtNew;
+
+/* Kartenknopf: Routen von Freunden ein- und ausblenden */
+const frB=$('#frbtn'),frP=$('#frpop');
+function frBtn(){const F=S.fr||[];frB.hidden=!F.length;if(!F.length){frP.hidden=true;return}const on=!S.frOff;frB.classList.toggle('off',!on);
+ const t=on?`Routen von Freunden werden angezeigt (${F.filter(f=>f.show!==0).length} von ${F.length}). Tippen zum Ändern.`:'Routen von Freunden sind ausgeblendet. Tippen zum Ändern.';frB.title=t;frB.setAttribute('aria-label',t);if(!frP.hidden)frPop()}
+function frPop(){const F=S.fr||[];frP.innerHTML=`<h3>Routen von Freunden</h3><label class="all"><input type="checkbox" data-frall ${S.frOff?'':'checked'}> Auf der Karte anzeigen</label>
+ <div class="frl" aria-disabled="${!!S.frOff}">${F.map((f,j)=>`<label style="--fc:${f.col}"><input type="checkbox" data-frone="${j}" ${f.show!==0?'checked':''} ${S.frOff?'disabled':''}><i></i>${esc(f.nm)}</label>`).join('')}</div>
+ <button type="button" class="frm" data-frmng>Freunde verwalten ›</button>`}
+const _dr=drawRoute;drawRoute=function(){_dr.apply(this,arguments);frBtn()};
+frB.addEventListener('click',e=>{e.stopPropagation();const o=frP.hidden;if(o)frPop();frP.hidden=!o;frB.setAttribute('aria-expanded',o)});
+frP.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-frmng]')){frP.hidden=true;frB.setAttribute('aria-expanded',false);openTrip('fr')}});
+frP.addEventListener('change',e=>{const t=e.target;if(t.dataset.frall!==undefined){S.frOff=t.checked?0:1;toast(t.checked?'Routen von Freunden werden angezeigt':'Routen von Freunden ausgeblendet')}
+ else if(t.dataset.frone!==undefined){const f=(S.fr||[])[+t.dataset.frone];if(f)f.show=t.checked?1:0}else return;
+ save();drawRoute();declutter();frPop();if(tdlg.open)tripRender()});
+document.addEventListener('click',e=>{if(!frP.hidden&&!e.target.closest('#frpop,#frbtn')){frP.hidden=true;frB.setAttribute('aria-expanded',false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!frP.hidden){frP.hidden=true;frB.setAttribute('aria-expanded',false);frB.focus()}});
 
 update();renderPanel();fromHash();appSync(true);
 }
