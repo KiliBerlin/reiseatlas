@@ -1115,7 +1115,7 @@ function drawRoute(){const pts=S.stops.map(s=>P(PI[s.id].lat,PI[s.id].lon));let 
  gR.innerHTML=(window.frSvg?frSvg():'')+(d?`<path class="rc" d="${d}"/><path class="rl" d="${d}"/>`:'')+pts.map(([x,y],i)=>`<g><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${i+1}</text></g>`).join('');sizeMarks()}
 const DETAIL=560;
 function drawPins(){const all=!sel&&vb[2]<DETAIL;svg.classList.toggle('detail',all);if(!sel&&!all){gP.innerHTML='';declutter();return}const inR=new Set(S.stops.map(s=>s.id));
- gP.innerHTML=PL.filter(p=>sel?p.c===sel:p.c!=='mm').map(p=>{const [x,y]=P(p.lat,p.lon),i=inR.has(p.id),off=p.c==='mm';return `<g class="pin${i?' in':''}${off?' off':''}${p.cu?' cu':''}" data-id="${p.id}" ${off?'':`tabindex="0" role="button" aria-label="${p.n}: ${i?'aus Route entfernen':'zur Route hinzufügen'}"`}><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${p.s}</text><circle class="hit" cx="${x}" cy="${y}"/><title>${p.n}</title></g>`}).join('');
+ gP.innerHTML=PL.filter(p=>(sel?p.c===sel:p.c!=='mm')&&(!p.cu||inR.has(p.id))).map(p=>{const [x,y]=P(p.lat,p.lon),i=inR.has(p.id),off=p.c==='mm';return `<g class="pin${i?' in':''}${off?' off':''}${p.cu?' cu':''}" data-id="${p.id}" ${off?'':`tabindex="0" role="button" aria-label="${p.n}: ${i?'aus Route entfernen':'zur Route hinzufügen'}"`}><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${p.s}</text><circle class="hit" cx="${x}" cy="${y}"/><title>${p.n}</title></g>`}).join('');
  sizeMarks();placeLabels();declutter()}
 /* Länder- und Meeresnamen der Übersichtskarte so legen, dass sie sich nicht mit Routenpunkten, Kopfleiste oder einander überschneiden */
 function declutter(){if(sel)return;const cl=[...gL.querySelectorAll('text')],sl=[...$('#sealbl').querySelectorAll('text')];if(!cl.length)return;
@@ -1208,8 +1208,8 @@ fillAddsel();
 /* ---------- Eigene Orte: Suche über OpenStreetMap (nur auf Knopfdruck) oder Antippen auf der Karte ---------- */
 const CPX={th:'Koh Kood',vn:'Cao Bang',kh:'Koh Ker',la:'Muang Ngoi',my:'Pulau Redang',sg:'Pulau Ubin',id:'Sumba',ph:'Batanes',bn:'Tutong',tl:'Maubisse'};
 function cpForm(c){return `<form class="cpf addrow" data-c="${c||''}" autocomplete="off" role="search"><input name="q" type="search" enterkeyhint="search" maxlength="60" placeholder="${c?'z. B. '+CPX[c]:'z. B. Koh Kood oder Batanes'}" aria-label="Name des Orts"><button class="btn">Suchen</button></form><button type="button" class="lnkb cpmapb" data-act="cpmap">${c?'Lieber auf der Karte antippen':'Ohne Suche auf der Karte antippen'}</button>`}
-function cpRefresh(){fillAddsel();const L=$('#cplist'),cs=PL.filter(p=>p.cu);L.hidden=!cs.length;$('#cpbox').hidden=!cs.length;
- L.innerHTML=cs.length?`<li class="cphd">Deine eigenen Orte</li>`+cs.map(p=>`<li><span><b>${p.n}</b> · ${C[p.c].n}</span><button type="button" class="lnkb" data-act="cpshow" data-id="${p.id}">Karte</button><button type="button" class="cpx" data-act="cprm" data-id="${p.id}" aria-label="${p.n} löschen">×</button></li>`).join(''):''}
+function cpRefresh(){fillAddsel();const inR=new Set(S.stops.map(s=>s.id)),L=$('#cplist'),cs=PL.filter(p=>p.cu&&inR.has(p.id));L.hidden=!cs.length;$('#cpbox').hidden=!cs.length;
+ L.innerHTML=cs.length?`<li class="cphd">Eigene Orte in dieser Route</li>`+cs.map(p=>`<li><span><b>${p.n}</b> · ${C[p.c].n}</span><button type="button" class="lnkb" data-act="cpshow" data-id="${p.id}">Karte</button><button type="button" class="cpx" data-act="cprm" data-id="${p.id}" aria-label="${p.n} löschen">×</button></li>`).join(''):''}
 $('#cpbox').insertAdjacentHTML('beforeend','<ul class="cplist" id="cplist" hidden></ul>');cpRefresh();
 const CPC=ORDER.filter(c=>c!=='mm').join(','),NONLAT=/[\u0600-\u06ff\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3000-\u9fff]/;let cpLast=0,cpPick=null;
 const nearOf=(lat,lon,c)=>{let nr=null,nd=1e9;PL.forEach(q=>{if(q.cu||(c&&q.c!==c))return;const d=km({lat,lon},q);if(d<nd){nd=d;nr=q}});return [nr,nd]};
@@ -1915,7 +1915,7 @@ function rtRender(){const el=$('#rts');if(!el||el.contains(document.activeElemen
  el.innerHTML=`<div class="rth"><span class="lab">Meine Routen</span><span class="small">${L.length>1?`${L.length} Routen gespeichert. Tippe eine an, um sie zu öffnen.`:'Speichere mehrere Varianten und wechsle zwischen ihnen.'}</span></div>
  <div class="rtl">${L.map(r=>{const on=r.id===cur,n=on?S.stops.length:(r.stops||[]).length;return `<button type="button" class="rtc${on?' on':''}" data-rt="load" data-id="${esc(r.id)}" aria-pressed="${on}"><b>${esc(on?(S.rnm||'Meine Route'):r.nm)}</b><span>${n} ${n===1?'Stopp':'Stopps'}${on?' · offen':''}</span></button>`}).join('')}<button type="button" class="rtc add" data-rt="new">＋ Neue Route</button></div>
  <form class="rtf" data-rtf><label class="tf"><span>Name dieser Route</span><input name="nm" maxlength="40" autocomplete="off" placeholder="z. B. Thailand und Vietnam" value="${esc(S.rnm||'')}"></label><button class="btn sm" type="submit">Speichern</button><button class="ghost sm" type="button" data-rt="dup">Als Kopie speichern</button>${L.length>1?'<button class="ghost sm" type="button" data-rt="del">Löschen</button>':''}</form>`}
-const _rr2=renderRoute;renderRoute=function(K,sch){_rr2(K,sch);rtRender()};
+const _rr2=renderRoute;renderRoute=function(K,sch){_rr2(K,sch);rtRender();cpRefresh()};
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-rtf]');if(!f)return;e.preventDefault();const v=cpClean(f.elements.nm.value,40);
  S.rnm=v||S.rnm||'Meine Route';rtStash();f.elements.nm.blur();update();toast(`Route „${S.rnm}“ gespeichert ✓`)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;e.preventDefault();const a=b.dataset.rt;
