@@ -126,6 +126,8 @@ a{color:var(--blue)}
 #back[hidden]{display:none}#back{position:absolute;top:74px;left:max(2vw,12px);border:0;font-size:15px;font-weight:700;cursor:pointer}
 .hbot{position:absolute;left:max(2vw,12px);right:max(2vw,12px);bottom:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;pointer-events:none}
 .hbot>*{pointer-events:auto}
+@media(max-width:899px){.hbot{left:0;right:0;bottom:0;z-index:2;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -12px 30px -20px #1a269088}.hbot .chip{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.hbot .hint{flex-basis:100%;justify-content:center;background:none;min-height:30px}.hero:not(.open) .wave{display:none}}
+@media(max-width:600px){.hbot .sl,.hbot .tl{display:none}.hbot .tchip{padding:0 14px;font-size:18px}}
 .hint b{font:600 16px Fraunces,Georgia,serif}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:#fff;border:2px solid var(--blue)}
 .legend i.r{background:var(--coral);border-color:#fff;box-shadow:0 0 0 1px var(--coral)}
@@ -290,7 +292,7 @@ h3.sub{font-size:19px;margin:18px 0 8px}
 <div class="hbot">
 <p class="chip hint"><b>Wohin soll es gehen?</b> Tippe ein Land an.</p>
 <p class="chip legend"><span><i></i>Reiseziel</span><span><i class="r"></i>Stopp deiner Route</span></p>
-<a class="chip" id="sum" href="#route"></a><a class="chip tchip" href="#kalender" data-act="trip" data-t="cal">📅 Kalender &amp; Buchungen</a>
+<a class="chip" id="sum" href="#route"></a><a class="chip tchip" href="#kalender" data-act="trip" data-t="cal" aria-label="Kalender &amp; Buchungen">📅<span class="tl"> Kalender &amp; Buchungen</span></a>
 </div>
 <svg class="compass" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/><path d="M30 6l5 24-5 24-5-24z" fill="currentColor" opacity=".25"/><path d="M30 6l5 24h-10z" fill="currentColor"/><path d="M6 30l24-4v8z" fill="currentColor" opacity=".25"/><path d="M54 30l-24 4v-8z" fill="currentColor" opacity=".25"/><text x="30" y="4" font-size="8" font-family="Fraunces,serif" text-anchor="middle" fill="currentColor">N</text></svg>
 <aside id="panel" class="panel" aria-live="polite"></aside>
@@ -960,7 +962,7 @@ function calc(){const per=S.pers,st=S.style,f=per>1?.85:1,byC={};let nights=0,st
  return {nights,byC,stayC,stay,trans,visa,fl,buf,total:sub+buf,notes}}
 
 function renderSummary(K,sch){const el=$('#sum');
- el.innerHTML=S.stops.length?`Deine Route: ${S.stops.length} ${S.stops.length===1?'Stopp':'Stopps'} · ${K.nights} Nächte · <span class="num">${eur(K.total)}</span> <span class="arr" aria-hidden="true">↓</span>`:`Route & Kosten <span class="arr" aria-hidden="true">↓</span>`}
+ el.innerHTML=S.stops.length?`<span class="sl">Deine Route: </span>${S.stops.length} ${S.stops.length===1?'Stopp':'Stopps'} · ${K.nights} Nächte · <span class="num">${eur(K.total)}</span> <span class="arr" aria-hidden="true">↓</span>`:`Route & Kosten <span class="arr" aria-hidden="true">↓</span>`}
 function renderCost(K){
  document.querySelectorAll('output.pers').forEach(o=>o.textContent=S.pers+(S.pers===1?' Person':' Personen'));
  document.querySelectorAll('.stylesel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===S.style));
@@ -1043,7 +1045,7 @@ function zoomTo(t,dur){cancelAnimationFrame(raf);flingOn=false;wz=null;const fro
  const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;vb=from.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));sizeMarks();syncEng();
   if(k<1)raf=requestAnimationFrame(step);else{svg.classList.remove('moving');drawPins()}};raf=requestAnimationFrame(step)}
 function region(c){const r=svg.getBoundingClientRect(),W=r.width||1,H=r.height||1;
- if(!c)return [0,70,W,Math.max(120,H-140)];
+ if(!c){const hb=W<900&&!hero.classList.contains('open')?document.querySelector('.hbot'):null,bh=hb&&hb.offsetHeight?hb.offsetHeight+6:140;return [0,70,W,Math.max(120,H-70-bh)]}
  if(W>=900)return [0,70,Math.max(200,W-480),H-90];
  if(hero.classList.contains('mini'))return [0,60,W,Math.max(100,H-60-130)];
  return [0,60,W,Math.max(100,H*.42-66)]}
@@ -1191,7 +1193,12 @@ let moved=false,mvT=0,drag=null,idle=0,tipT=0,homeW=1,tch=null,flingOn=false,tip
 const coarse=matchMedia('(pointer:coarse)').matches,ztipTxt=$('#ztip').textContent;
 function engaged(){return !!sel||vb[2]<homeW*.93}
 function syncEng(){svg.classList.toggle('engaged',engaged())}
-function clampVB(v){const cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,m=80,nx=Math.min(META.W+m,Math.max(-m,cx)),ny=Math.min(META.H+m,Math.max(-m,cy));return [v[0]+nx-cx,v[1]+ny-cy,v[2],v[3]]}
+function clampVB(v){const hm=boxFor(null),cx=v[0]+v[2]/2,cy=v[1]+v[3]/2;let w=v[2],h=v[3];
+ if(w>hm[2]){h=h*hm[2]/w;w=hm[2]}
+ const B=[Math.min(0,hm[0]),Math.min(0,hm[1]),Math.max(META.W,hm[0]+hm[2]),Math.max(META.H,hm[1]+hm[3])],mx=w*.3,my=h*.3;
+ const fit=(c,lo,hi,s,m)=>hi-lo<=s?(lo+hi)/2:Math.min(hi-s/2+m,Math.max(lo+s/2-m,c));
+ const nx=w>=hm[2]-1?hm[0]+hm[2]/2:fit(cx,B[0],B[2],w,mx),ny=w>=hm[2]-1?hm[1]+hm[3]/2:fit(cy,B[1],B[3],h,my);
+ return [nx-w/2,ny-h/2,w,h]}
 let vbQ=0;function setVB(v){vb=clampVB(v);if(!vbQ)vbQ=requestAnimationFrame(()=>{vbQ=0;svg.setAttribute('viewBox',vb.map(x=>x.toFixed(1)).join(' '));sizeMarks();syncEng()})}
 function settle(){clearTimeout(idle);idle=setTimeout(()=>{svg.classList.remove('moving');drawPins()},160)}
 function endMove(){clearTimeout(mvT);mvT=setTimeout(()=>moved=false,400)}
