@@ -57,6 +57,14 @@ a{color:var(--blue)}
 @media(max-width:700px){.stop .gstrip{grid-column:1/-1}.gth{width:80px;height:54px}.gbtn{width:42px;height:42px;font-size:20px}.gbtn.p{left:6px}.gbtn.n{right:6px}.gbtn.x{top:-52px;right:0}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .anm input.need{outline:2px solid var(--coral);outline-offset:1px}.fnmw{display:block;margin:10px 0 4px}
+.rts{margin:18px 0 6px;padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.rth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}.rth .lab{font-weight:800}
+.rtl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rtl::-webkit-scrollbar{display:none}
+.rtc{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer;text-align:left;max-width:220px}
+.rtc b{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}.rtc span{font-size:.78rem;color:var(--mute,#5b628a)}
+.rtc.on{border-color:var(--blue);background:var(--blue);color:#fff}.rtc.on span{color:#dfe3ff}
+.rtc.add{justify-content:center;border-style:dashed;color:var(--blue);font-weight:700}
+.rtf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px}.rtf .tf{flex:1 1 180px;margin:0}
 </style>
 </head>
 <body>
@@ -382,6 +390,7 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 <div>
 <h2>Deine Route</h2>
 <p class="lead">Wähl zuerst alle Ziele aus, über die Karte oder den ＋-Knopf unten auf der Karte. Danach berechnet der Planer, in welcher Reihenfolge sie sich am günstigsten verbinden lassen. Pro Stopp findest du passende Unterkünfte mit deinen Reisedaten.</p>
+<div class="rts" id="rts" aria-label="Meine Routen"></div>
 <div class="trip">
 <div><label for="start">Reisebeginn</label><input id="start" type="date"></div>
 <div><span class="lab">Reisende</span><div class="step"><button data-act="p-" aria-label="Eine Person weniger">−</button><output class="pers"></output><button data-act="p+" aria-label="Eine Person mehr">+</button></div></div>
@@ -1579,9 +1588,9 @@ window.frSvg=()=>(S.fr||[]).filter(f=>f.show!==0).map(f=>{const pts=frStops(f).m
 function addFriend(d){S.fr=S.fr||[];const i=S.fr.findIndex(f=>f.id===d.id),used=S.fr.map(f=>f.col);
  const f={...d,col:i>=0?S.fr[i].col:(FCOL.find(c=>!used.includes(c))||FCOL[S.fr.length%FCOL.length]),show:1,at:Date.now()};
  if(i>=0)S.fr[i]=f;else S.fr.push(f);update();return i>=0}
-function adoptRoute(d){if(S.stops.length&&!confirm('Deine jetzige Route wird durch diese ersetzt. Buchungen und Checkliste bleiben. Fortfahren?'))return;
+function adoptRoute(d){const keep=S.stops.length>0;if(keep){rtStash();S.rid=rtId();S.rnm=cpClean('Route von '+d.nm,40)}
  const cps=S.cp||[];d.cp.forEach(o=>{if(!cps.some(x=>x.id===o.id))cps.push(o)});S.cp=cps;cpApply(S.cp);if(window.cpRefresh)cpRefresh();
- S.stops=d.s.filter(x=>PI[x[0]]).map(x=>({id:x[0],n:Math.max(1,nN(x[1],x[2]))}));if(d.s[0])S.start=d.s[0][1];optMsg='';update();toast('Route übernommen')}
+ S.stops=d.s.filter(x=>PI[x[0]]).map(x=>({id:x[0],n:Math.max(1,nN(x[1],x[2]))}));if(d.s[0])S.start=d.s[0][1];optMsg='';if(keep)rtStash();update();toast(keep?`Als neue Route „${S.rnm}“ gespeichert. Deine bisherige findest du unter „Meine Routen“.`:'Route übernommen')}
 /* Fenster beim Öffnen eines geteilten Links */
 const fdlg=$('#frdlg');let fIn=null;
 function showShared(d){fIn=d;const st=frStops(d),known=(S.fr||[]).some(f=>f.id===d.id),mine=d.id===S.me,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.ReiseatlasApp;
@@ -1883,6 +1892,29 @@ async function lpFetch(id){const b=S.bk.find(x=>x.id===id),u=b&&safeUrl(b.url);i
  x.pv={u,img:/^https:\/\/[^\s"'<>]+$/.test(d.img||'')?d.img:'',title:/^(weiterleitung|redirect|just a moment|access denied|attention|robot|captcha|403|404)/i.test(d.title||'')?'':cpClean(d.title||'',120),at:Date.now()};save();if(tdlg.open)tripRender()}
 window.lpCard=(b,u)=>{const pv=b.pv&&b.pv.u===u?b.pv:null,h=lpHost(u);if(!pv||(!pv.img&&!pv.title&&Date.now()-pv.at>7*864e5))setTimeout(()=>lpFetch(b.id),50);
  return `<a class="lpc" href="${esc(u)}" target="_blank" rel="noopener">${pv&&pv.img?`<img src="${esc(pv.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="lpi" aria-hidden="true">${BT[b.t][1]}</span>`}<span class="lpt"><b>${esc(pv&&pv.title||'Buchung öffnen')}</b><small>${esc(lpName(h))} ↗</small></span></a>`};
+
+/* Mehrere Routen speichern */
+const RTK=['stops','start','opt','pers','style'],rtId=()=>'rt'+Math.random().toString(36).slice(2,9);
+const rtCopy=o=>JSON.parse(JSON.stringify(o));
+function rtSnap(){const o={id:S.rid,nm:S.rnm,at:Date.now()};RTK.forEach(k=>{if(S[k]!==undefined)o[k]=rtCopy(S[k])});return o}
+function rtStash(){if(!S.rid)S.rid=rtId();if(!S.rnm)S.rnm='Meine Route';S.rts=Array.isArray(S.rts)?S.rts:[];const o=rtSnap(),i=S.rts.findIndex(r=>r.id===o.id);if(i>=0)S.rts[i]=o;else S.rts.push(o)}
+function rtApply(r){S.rid=r.id;S.rnm=r.nm;RTK.forEach(k=>{if(r[k]!==undefined)S[k]=rtCopy(r[k])});S.stops=(S.stops||[]).filter(x=>PI[x.id]&&PI[x.id].c!=='mm');if(!parseD(S.start))S.start=defStart();S.opt=S.opt||{};optMsg='';rOpen=false}
+function rtNew(nm,copy){rtStash();S.rid=rtId();S.rnm=cpClean(nm,40)||`Route ${S.rts.length+1}`;if(!copy){S.stops=[];S.opt={}}rtStash();optMsg='';update()}
+function rtList(){return Array.isArray(S.rts)&&S.rts.length?S.rts:[{id:S.rid||'',nm:S.rnm||'Meine Route'}]}
+function rtRender(){const el=$('#rts');if(!el||el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;const L=rtList(),cur=S.rid||'';
+ el.innerHTML=`<div class="rth"><span class="lab">Meine Routen</span><span class="small">${L.length>1?`${L.length} Routen gespeichert. Tippe eine an, um sie zu öffnen.`:'Speichere mehrere Varianten und wechsle zwischen ihnen.'}</span></div>
+ <div class="rtl">${L.map(r=>{const on=r.id===cur,n=on?S.stops.length:(r.stops||[]).length;return `<button type="button" class="rtc${on?' on':''}" data-rt="load" data-id="${esc(r.id)}" aria-pressed="${on}"><b>${esc(on?(S.rnm||'Meine Route'):r.nm)}</b><span>${n} ${n===1?'Stopp':'Stopps'}${on?' · offen':''}</span></button>`}).join('')}<button type="button" class="rtc add" data-rt="new">＋ Neue Route</button></div>
+ <form class="rtf" data-rtf><label class="tf"><span>Name dieser Route</span><input name="nm" maxlength="40" autocomplete="off" placeholder="z. B. Thailand und Vietnam" value="${esc(S.rnm||'')}"></label><button class="btn sm" type="submit">Speichern</button><button class="ghost sm" type="button" data-rt="dup">Als Kopie speichern</button>${L.length>1?'<button class="ghost sm" type="button" data-rt="del">Löschen</button>':''}</form>`}
+const _rr2=renderRoute;renderRoute=function(K,sch){_rr2(K,sch);rtRender()};
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-rtf]');if(!f)return;e.preventDefault();const v=cpClean(f.elements.nm.value,40);
+ S.rnm=v||S.rnm||'Meine Route';rtStash();f.elements.nm.blur();update();toast(`Route „${S.rnm}“ gespeichert ✓`)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;e.preventDefault();const a=b.dataset.rt;
+ if(a==='load'){const id=b.dataset.id;if(!id||id===S.rid)return;const r=(S.rts||[]).find(x=>x.id===id);if(!r)return;rtStash();rtApply(r);update();toast(`Route „${r.nm}“ geöffnet`)}
+ else if(a==='new'){rtNew('');toast('Neue Route angelegt. Die bisherige ist gespeichert.');const i=$('#rts input');if(i)setTimeout(()=>{i.focus();i.select()},50)}
+ else if(a==='dup'){const nm=(S.rnm||'Meine Route')+' (Kopie)';rtNew(nm,true);toast(`Kopie „${S.rnm}“ angelegt`)}
+ else if(a==='del'){const L=rtList();if(L.length<2)return;if(!confirm(`Route „${S.rnm}“ löschen? Das lässt sich nicht rückgängig machen.`))return;
+  const di=S.rts.findIndex(x=>x.id===S.rid);S.rts=S.rts.filter(x=>x.id!==S.rid);rtApply(S.rts[Math.max(0,di-1)]);update();toast('Route gelöscht')}});
+window.rtNew=rtNew;
 
 update();renderPanel();fromHash();appSync(true);
 }
