@@ -1026,12 +1026,14 @@ function declutter(){if(sel)return;const cl=[...gL.querySelectorAll('text')],sl=
  const box=(t,dx,dy)=>{const b=t.getBBox();return [b.x+dx-pad,b.y+dy-pad,b.x+b.width+dx+pad,b.y+b.height+dy+pad]};
  const placed=[];
  for(const t of cl){t.removeAttribute('transform');const h=t.getBBox().height,w=t.getBBox().width;
-  const tries=[];for(const dy of [0,-.9,.9,-1.7,1.7,-2.4,2.4])for(const dx of [0,-.3,.3,-.6,.6])tries.push([dx*w,dy*h]);
+  const tries=[];for(const dy of [0,-.9,.9,-1.7,1.7])for(const dx of [0,-.3,.3,-.6,.6])tries.push([dx*w,dy*h]);
   const area=(a,L)=>L.reduce((s,b)=>s+Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),0);
   let best=[0,0],bs=1e18;for(const [dx,dy] of tries){const bb=box(t,dx,dy),sc=area(bb,obs)*3+area(bb,placed)+Math.hypot(dx,dy)*.01;if(sc<bs){bs=sc;best=[dx,dy]}if(!sc)break}
+  {const bb=box(t,best[0],best[1]);if(bb[0]<vx0)best[0]+=vx0-bb[0];else if(bb[2]>vx1)best[0]-=bb[2]-vx1}
   if(best[0]||best[1])t.setAttribute('transform',`translate(${best[0].toFixed(1)} ${best[1].toFixed(1)})`);
   placed.push(box(t,best[0],best[1]))}
- for(const t of sl){const b=box(t,0,0);t.classList.toggle('hid',!inside(b)||hit(b,obs)||hit(b,placed));if(!t.classList.contains('hid'))placed.push(b)}}
+ const onLand=b=>{for(const fx of [0,.25,.5,.75,1])for(const fy of [.2,.5,.8]){const q=new DOMPoint(b[0]+(b[2]-b[0])*fx,b[1]+(b[3]-b[1])*fy);if(lands.some(l=>l.isPointInFill(q)))return true}return false};
+ for(const t of sl){const b=box(t,0,0);t.classList.toggle('hid',!inside(b)||hit(b,obs)||hit(b,placed)||onLand(b));if(!t.classList.contains('hid'))placed.push(b)}}
 function placeLabels(){const u=U(),boxes=[],pins=[...gP.querySelectorAll('.pin')],V=visRect();
  const ov=a=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  [...gR.querySelectorAll('circle'),...gP.querySelectorAll('circle:not(.hit)')].forEach(c=>{const x=+c.getAttribute('cx'),y=+c.getAttribute('cy');boxes.push([x-8*u,y-8*u,x+8*u,y+8*u])});
@@ -1193,7 +1195,7 @@ let moved=false,mvT=0,drag=null,idle=0,tipT=0,homeW=1,tch=null,flingOn=false,tip
 const coarse=matchMedia('(pointer:coarse)').matches,ztipTxt=$('#ztip').textContent;
 function engaged(){return !!sel||vb[2]<homeW*.93}
 function syncEng(){svg.classList.toggle('engaged',engaged())}
-function clampVB(v){const hm=boxFor(null),cx=v[0]+v[2]/2,cy=v[1]+v[3]/2;let w=v[2],h=v[3];
+function clampVB(v){const h0=boxFor(null),fb=fitBox([-40,-10,META.W+40,META.H+10],null),hm=fb[2]>h0[2]?fb:h0,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2;let w=v[2],h=v[3];
  if(w>hm[2]){h=h*hm[2]/w;w=hm[2]}
  const B=[Math.min(0,hm[0]),Math.min(0,hm[1]),Math.max(META.W,hm[0]+hm[2]),Math.max(META.H,hm[1]+hm[3])],mx=w*.3,my=h*.3;
  const fit=(c,lo,hi,s,m)=>hi-lo<=s?(lo+hi)/2:Math.min(hi-s/2+m,Math.max(lo+s/2-m,c));
