@@ -111,6 +111,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #sealbl text.hid{opacity:0}
 #lbl text{font:600 calc(14px*var(--u,1)) Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;fill:#1d2352;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fffaf0;stroke-width:calc(3.5px*var(--u,1));stroke-opacity:.8;transition:opacity .3s}
 #map.zoomed #lbl text{opacity:0}
+#rt .fr path{fill:none;stroke:var(--fc);stroke-width:2.6px;stroke-dasharray:7 6;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.85}
+#rt .fr circle{fill:var(--bg);stroke:var(--fc);stroke-width:2.4px;vector-effect:non-scaling-stroke}
 #rt .rc{fill:none;stroke:#fff;stroke-width:6px;vector-effect:non-scaling-stroke;stroke-opacity:.85;stroke-linecap:round}
 #rt .rl{fill:none;stroke:var(--coral);vector-effect:non-scaling-stroke;stroke-dasharray:1 7;stroke-linecap:round;stroke-width:3.4px}
 #rt circle{fill:var(--coral);stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
@@ -374,7 +376,7 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 <div><label for="mk">Preise ansehen als</label><select id="mk" class="mksel"></select></div>
 <button class="ghost clr" data-act="clear" id="clr">Route leeren</button>
 <div class="opt-box" id="optbox"></div>
-<div class="tquick" aria-label="Meine Reise"><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a></div>
+<div class="tquick" aria-label="Meine Reise"><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a><a href="#freunde" data-act="trip" data-t="fr">👥 Mit Freunden planen</a></div>
 <p class="bpnote" id="bpnote"></p>
 </div>
 <ol id="rlist"></ol>
@@ -497,6 +499,18 @@ footer p{margin:0;font-size:14px;color:#d5daf7}
 .tnext{margin-top:14px}.tnext>span{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
 .ttodo{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ttodo li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--coral) 55%,var(--line))}
 .ttodo li div{flex:1}.ttodo small,.tbm small{display:block;color:var(--mut);font-size:13px}.ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--card);font-size:19px}
+.frh{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--fc)}
+.frd{width:min(520px,calc(100vw - 24px));max-height:88vh;padding:0;border:0;border-radius:30px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -30px #0d1450;overflow:auto}
+.frd::backdrop{background:#0b0f26a6}
+.fbody{padding:26px 24px 22px}.fbody h2{font-size:30px;margin:2px 0 4px}.fkick{margin:0;font-weight:700;color:var(--coral);font-size:13px;letter-spacing:.06em;text-transform:uppercase}.fsub{margin:0 0 14px;color:var(--mut)}
+.flist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;max-height:34vh;overflow:auto}.flist li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.flist i{width:10px;height:10px;border-radius:50%}.flist span{color:var(--mut);font-size:13.5px}
+.fbtns{display:grid;gap:8px;margin-bottom:10px}
+.finv,.fapp{padding:16px;border-radius:22px;background:var(--sky);margin-bottom:16px}.finv h3,.fapp h3{margin:0 0 6px}.fapp{margin-top:16px}
+.fpaste{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.fpaste .tf{flex:1;margin:0;min-width:0}
+.fcard{border:1px solid var(--line);border-left:6px solid var(--fc);border-radius:22px;padding:14px 16px;margin-bottom:14px}
+.fhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fhd>i{width:14px;height:14px;border-radius:50%;background:var(--fc)}.fhd>div{flex:1;min-width:140px}.fhd small{display:block;color:var(--mut)}
+.fsw{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.fcard h4{margin:12px 0 4px;font-size:15px}.fcard ul{margin:0;padding-left:18px}.fcard li{font-size:14.5px;margin:3px 0}.fnone{color:var(--mut);margin:10px 0 0}.fall{margin-top:10px}.fall summary{cursor:pointer;font-weight:700;color:var(--blue)}
 .ghost.sm,.btn.sm{min-height:38px;padding:0 14px;font-size:14px}.tok{padding:14px;border-radius:18px;background:var(--okbg);color:var(--ok);font-weight:700}
 .trow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.trow.add{margin:0 0 6px}
 .tbk{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-top:8px;border-radius:20px 18px 22px 16px;background:var(--card)}.tbm{flex:1}.tbm b{font-size:16px}.tbm a{font-size:13.5px;font-weight:700;color:var(--blue)}.tbm .nt{font-style:italic}
@@ -526,8 +540,9 @@ i.st{width:8px;height:8px;border-radius:50%;margin-left:auto}.st.ok{background:v
 </style>
 <dialog id="acct" class="adlg" aria-labelledby="attl"><div class="thd"><div><h2 id="attl">Dein Konto</h2></div><button class="tx" data-aact="close" aria-label="Schließen">×</button></div><div class="abody"></div></dialog>
 <dialog id="trip" class="tdlg" aria-labelledby="ttl"><div class="thd"><div><h2 id="ttl">Meine Reise</h2><p class="tsub"></p><p class="tsync"></p></div><button class="tx" data-tact="close" aria-label="Schließen">×</button></div>
-<div class="ttabs" role="tablist"><button role="tab" data-tt="over">Übersicht</button><button role="tab" data-tt="cal">Kalender</button><button role="tab" data-tt="bk">Buchungen</button><button role="tab" data-tt="chk">Checkliste</button></div>
+<div class="ttabs" role="tablist"><button role="tab" data-tt="over">Übersicht</button><button role="tab" data-tt="cal">Kalender</button><button role="tab" data-tt="bk">Buchungen</button><button role="tab" data-tt="chk">Checkliste</button><button role="tab" data-tt="fr">Freunde</button></div>
 <div class="tbody" role="tabpanel"></div></dialog>
+<dialog id="frdlg" class="frd" aria-label="Geteilte Route"><div class="fbody"></div></dialog>
 <script>
 {
 const META={"W":1000,"H":838,"scale":1145.9156,"tx":-1830,"ty":606.479,"b":{"vn":[[212.6,126.1],[358.9,434.2]],"tl":[[650.7,769.8],[715.9,797.6]],"th":[[117.5,189],[282.5,493.5]],"sg":[[243,577.5],[249.4,581.2]],"ph":[[509.4,180.1],[701.9,505]],"my":[[162.9,459.1],[555.3,589.2]],"la":[[172.4,144.7],[323.1,325.3]],"id":[[74.2,488.5],[989.5,826]],"kh":[[216.4,309.1],[322.1,397.1]],"mm":[[13.6,11.2],[192.8,407.9]],"bn":[[451.3,505.9],[476.5,525.9]]}};
@@ -878,7 +893,7 @@ function cpApply(list){for(let i=PL.length-1;i>=0;i--)if(PL[i].cu){delete PI[PL[
   const p={id:o.id,c:o.c,n,s:n,lat,lon,d:nr?`Eigener Ort, ca. ${Math.max(1,Math.round(nd))} km von ${nr.n}`:'Eigener Ort',nn:2,f:nr?nr.f:n,q:n,isl:false,g:nr?nr.g:'m',fe:nr&&nd<40?nr.fe:null,cu:true};
   PL.push(p);PI[p.id]=p})}
 function load(){try{const s=JSON.parse(localStorage.getItem(LSK));if(s&&Array.isArray(s.stops)){cpApply(s.cp);s.stops=s.stops.filter(x=>PI[x.id]&&PI[x.id].c!=='mm');if(!parseD(s.start))s.start=defStart();return s}}catch(e){}return null}
-let lastJ=null;function save(){const j=JSON.stringify(tripData()),ch=lastJ!==null&&j!==lastJ;if(ch)S.ts=Date.now();lastJ=j;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(ch&&window.cloudPush)cloudPush()}
+let lastJ=null;function save(){const j=JSON.stringify(tripData()),ch=lastJ!==null&&j!==lastJ;if(ch)S.ts=Date.now();lastJ=j;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(ch&&window.cloudPush)cloudPush();if(window.appSync)appSync()}
 let S=load()||{stops:[],opt:{},pers:2,style:1,flight:800,buf:10,start:defStart()};
 let sel=null,tab='einreise',conv=50;
 
@@ -989,7 +1004,7 @@ function legHTML(a,b,dep){const g=legFor(a,b),A=PI[a],B=PI[b],s=optIdx(g),ci=che
 function renderRoute(K,sch){const L=$('#rlist');$('#clr').hidden=!S.stops.length;
  if(!S.stops.length)L.innerHTML=`<li class="empty"><svg viewBox="0 0 90 70" aria-hidden="true"><ellipse cx="45" cy="52" rx="40" ry="12" fill="var(--sky2)"/><path d="M18 50c6-22 40-32 56-14" fill="none" stroke="#ff6a4d" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="18" cy="50" r="6" fill="#2a3fd6"/><circle cx="74" cy="36" r="6" fill="#ff6a4d"/></svg><div><b>Noch keine Stopps</b><p>Öffne oben auf der Karte ein Land und tippe auf Orte, oder wähle rechts einen Ort aus. Reihenfolge und Nächte kannst du danach anpassen.</p></div></li>`;
  else L.innerHTML=S.stops.map((s,i)=>{const p=PI[s.id],last=i===S.stops.length-1,{ci,co}=sch[i];
-  return `<li class="stop">${IMG[p.id]?`<span class="no pho" style="background-image:url(${imgSrc(p.id)})" title="${esc(p.n)} · ${credit(p.id)}"><i>${i+1}</i></span>`:`<span class="no">${i+1}</span>`}<div class="sn"><b>${p.n}</b><span>${C[p.c].n} · ${dShort(ci)} bis ${dShort(co)}</span></div><div class="nights"><button data-act="n-" data-i="${i}" aria-label="Eine Nacht weniger in ${p.n}">−</button><span class="num">${s.n} ${s.n===1?'Nacht':'Nächte'}</span><button data-act="n+" data-i="${i}" aria-label="Eine Nacht mehr in ${p.n}">+</button></div><div class="ops"><button data-act="up" data-i="${i}" aria-label="${p.n} nach oben" ${i?'':'disabled'}>↑</button><button data-act="dn" data-i="${i}" aria-label="${p.n} nach unten" ${last?'disabled':''}>↓</button><button data-act="rm" data-i="${i}" aria-label="${p.n} entfernen">×</button></div>
+  return `<li class="stop">${IMG[p.id]?`<span class="no pho" style="background-image:url(${imgSrc(p.id)})" title="${esc(p.n)} · ${credit(p.id)}"><i>${i+1}</i></span>`:`<span class="no">${i+1}</span>`}<div class="sn"><b>${p.n}</b><span>${C[p.c].n} · ${dShort(ci)} bis ${dShort(co)}</span>${window.frHere?frHere(s.id,ci,co):''}</div><div class="nights"><button data-act="n-" data-i="${i}" aria-label="Eine Nacht weniger in ${p.n}">−</button><span class="num">${s.n} ${s.n===1?'Nacht':'Nächte'}</span><button data-act="n+" data-i="${i}" aria-label="Eine Nacht mehr in ${p.n}">+</button></div><div class="ops"><button data-act="up" data-i="${i}" aria-label="${p.n} nach oben" ${i?'':'disabled'}>↑</button><button data-act="dn" data-i="${i}" aria-label="${p.n} nach unten" ${last?'disabled':''}>↓</button><button data-act="rm" data-i="${i}" aria-label="${p.n} entfernen">×</button></div>
   ${galStrip(p)}<div class="stay"><span class="lbl"><svg aria-hidden="true"><use href="#i-bed"/></svg>${S.style===0?'Günstig schlafen':'Unterkunft'}</span>${stayLinks(p,ci,co).map(([t,u])=>`<a class="pill" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}${ACC[p.c].loc.map(([t,u])=>`<a class="pill loc" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}<span class="est">${priceLine(p.c)}</span>${(()=>{const n=[];for(let d=ci;d<co;d=addD(d,1))if(!stayOn(iso(d)))n.push(1);const bs=S.bk.filter(b=>b.t==='stay'&&b.d1<iso(co)&&b.d2>iso(ci));return n.length?`<button class="pill bkadd" data-act="bkadd" data-i="${i}">+ Gebuchte Unterkunft eintragen${bs.length?` (${n.length} ${n.length===1?'Nacht':'Nächte'} offen)`:''}</button>`:`<button class="pill bkok" data-act="trip" data-t="bk">✓ Gebucht: ${esc(bs.map(b=>b.name||PI[b.place]?.n||'Unterkunft').join(', '))}</button>`})()}${cmpHTML('Unterkunftspreise in anderen Ländern vergleichen (Booking.com)',m=>bkUrl(p,ci,co,m))}</div></li>`+(last?'':legHTML(s.id,S.stops[i+1].id,co))}).join('');
  const bc=Object.keys(K.byC);
  $('#vcheck').innerHTML=`<h3>Visa-Check</h3>${!bc.length?'<p class="small" style="margin:0">Erscheint, sobald deine Route Stopps hat.</p>':K.notes.length?`<ul class="notes">${K.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'<p class="small" style="margin:0">Alle Aufenthalte liegen innerhalb der Visa-Fristen.</p>'}${bc.map(c=>`<p class="small" style="margin:8px 0 0">${C[c].n}: ${K.byC[c]} von ${C[c].days} Tagen · ${C[c].pre}</p>`).join('')}`}
@@ -1000,7 +1015,7 @@ const lands=[...document.querySelectorAll('#lands .land')];
 let vb=[0,0,META.W,META.H],raf=0;
 function U(){const r=svg.getBoundingClientRect();return Math.max(vb[2]/(r.width||1),vb[3]/(r.height||1))}
 function sizeMarks(){const u=U();svg.style.setProperty('--u',u.toFixed(4));
- gR.querySelectorAll('circle').forEach(c=>c.setAttribute('r',(10*u).toFixed(2)));
+ gR.querySelectorAll('circle').forEach(c=>c.setAttribute('r',((c.closest('.fr')?5.5:10)*u).toFixed(2)));
  gP.querySelectorAll('circle').forEach(c=>c.setAttribute('r',((c.classList.contains('hit')?(coarse?20:10):c.parentNode.classList.contains('in')?12:6.5)*u).toFixed(2)))}
 const MT=[[19.3,98.7,1],[20.6,102.6,1.1],[22,104.3,1],[18.4,105.2,.8],[14.6,107.7,.8],[5.9,116.5,.9],[1.3,114,1],[-.6,100.9,.9],[2.6,98.2,.8],[-7.3,110.1,.7],[-7.9,112.9,.7],[-8.45,116.4,.6],[17,121,.9],[-2,121.2,.8],[-4.2,138.2,1.1],[4.4,101.4,.7],[21.5,96.8,.9],[7.7,125,.8]];
 const SEA=[['Südchinesisches Meer',14,114.3],['Andamanensee',12.6,96.4],['Javasee',-5.3,110.6],['Pazifik',13.5,134],['Indischer Ozean',-9.2,101],['Celebessee',3.6,122.5],['Bandasee',-5.6,127.2]];
@@ -1013,7 +1028,7 @@ gL.innerHTML=ORDER.map(c=>{const [x,y]=P(...C[c].lab);return `<text x="${x}" y="
 (function(){const tb=document.querySelector('.top');let dT=0;const f=()=>tb.classList.toggle('solid',scrollY>hero.offsetHeight-80);addEventListener('scroll',f,{passive:true});addEventListener('resize',()=>{f();clearTimeout(dT);dT=setTimeout(declutter,200)});f();if(document.fonts)document.fonts.ready.then(()=>declutter())})();
 function drawRoute(){const pts=S.stops.map(s=>P(PI[s.id].lat,PI[s.id].lon));let d='';
  for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],dx=x2-x1,dy=y2-y1;if(!dx&&!dy)continue;d+=`M${x1} ${y1}Q${((x1+x2)/2-dy*.22).toFixed(1)} ${((y1+y2)/2+dx*.22).toFixed(1)} ${x2} ${y2}`}
- gR.innerHTML=(d?`<path class="rc" d="${d}"/><path class="rl" d="${d}"/>`:'')+pts.map(([x,y],i)=>`<g><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${i+1}</text></g>`).join('');sizeMarks()}
+ gR.innerHTML=(window.frSvg?frSvg():'')+(d?`<path class="rc" d="${d}"/><path class="rl" d="${d}"/>`:'')+pts.map(([x,y],i)=>`<g><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${i+1}</text></g>`).join('');sizeMarks()}
 const DETAIL=560;
 function drawPins(){const all=!sel&&vb[2]<DETAIL;svg.classList.toggle('detail',all);if(!sel&&!all){gP.innerHTML='';declutter();return}const inR=new Set(S.stops.map(s=>s.id));
  gP.innerHTML=PL.filter(p=>sel?p.c===sel:p.c!=='mm').map(p=>{const [x,y]=P(p.lat,p.lon),i=inR.has(p.id),off=p.c==='mm';return `<g class="pin${i?' in':''}${off?' off':''}${p.cu?' cu':''}" data-id="${p.id}" ${off?'':`tabindex="0" role="button" aria-label="${p.n}: ${i?'aus Route entfernen':'zur Route hinzufügen'}"`}><circle cx="${x}" cy="${y}"/><text x="${x}" y="${y}">${p.s}</text><circle class="hit" cx="${x}" cy="${y}"/><title>${p.n}</title></g>`}).join('');
@@ -1276,8 +1291,8 @@ $('#fl').addEventListener('input',e=>{S.flight=Math.max(0,+e.target.value||0);up
 $('#buf').addEventListener('input',e=>{S.buf=+e.target.value;update()});
 $('#start').addEventListener('change',e=>{if(parseD(e.target.value)){S.start=e.target.value;update()}});
 const bySlug=s=>Object.keys(C).find(c=>C[c].slug===s);
-const TH={'meine-reise':'over',kalender:'cal',buchungen:'bk',checkliste:'chk'};
-function fromHash(){const h=location.hash.slice(1);if(TH[h]){openTrip(TH[h]);return}const c=bySlug(h);if(c&&c!==sel)select(c);else if(!c&&sel&&location.hash)reset()}
+const TH={'meine-reise':'over',kalender:'cal',buchungen:'bk',checkliste:'chk',freunde:'fr'};
+function fromHash(){if(window.frFromHash&&frFromHash())return;const h=location.hash.slice(1);if(TH[h]){openTrip(TH[h]);return}const c=bySlug(h);if(c&&c!==sel)select(c);else if(!c&&sel&&location.hash)reset()}
 window.addEventListener('hashchange',fromHash);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)reset();
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,dialog'))return;const r=hero.getBoundingClientRect();if(r.bottom<innerHeight/2||r.top>innerHeight/2)return;
@@ -1350,14 +1365,14 @@ function tripMini(){const el=$('#tripmini');if(!el)return;const P=tripPlan(),sum
  <button class="btn" data-act="trip" style="margin-top:12px;width:100%">Meine Reise öffnen</button><div class="trow"><button class="ghost sm" data-act="trip" data-t="cal">📅 Kalender</button><button class="ghost sm" data-act="trip" data-t="bk" data-new="stay">+ Buchung</button><button class="ghost sm" data-act="trip" data-t="chk">✓ Checkliste</button></div>`;
  const hb=$('#tripbtn i');if(hb){hb.textContent=P.todo.length||'';hb.hidden=!P.todo.length}}
 window.tripRefresh=()=>{tripMini();if(tdlg.open)tripRender()};
-function openTrip(t,pre){if(t)tTab=t;tEdit=pre||null;tripRender();if(!tdlg.open)tdlg.showModal();tdlg.querySelector('.tbody').scrollTop=0}
+function openTrip(t,pre){if(t)tTab=t;tEdit=pre||null;tripRender();if(!tdlg.open){tdlg.showModal();const ae=document.activeElement;if(ae&&ae.tagName==='A')ae.blur()}tdlg.querySelector('.tbody').scrollTop=0}
 /* Fenster */
 function tripRender(){const P=tripPlan(),sch=P.sch,end=S.stops.length?sch[sch.length-1].co:null;
  tdlg.querySelector('.tsub').textContent=S.stops.length?`${dFull(S.start)} bis ${dFull(iso(end))} · ${S.stops.length} Stopps · ${S.pers} ${S.pers===1?'Person':'Personen'}`:'Noch keine Route geplant';
  tdlg.querySelectorAll('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tt===tTab));
  const el=tdlg.querySelector('.tbody');
  if(tEdit){el.innerHTML=formHTML(tEdit);const f=el.querySelector('input:not([type=hidden]),select');if(f)setTimeout(()=>f.focus(),30);return}
- if(tTab==='over')el.innerHTML=overHTML(P);else if(tTab==='cal')el.innerHTML=calHTML(P);else if(tTab==='bk')el.innerHTML=listHTML();else el.innerHTML=chkHTML()}
+ if(tTab==='over')el.innerHTML=overHTML(P)+appExtras();else if(tTab==='cal')el.innerHTML=calHTML(P);else if(tTab==='bk')el.innerHTML=listHTML();else if(tTab==='fr')el.innerHTML=frHTML();else el.innerHTML=chkHTML()}
 function overHTML(P){const K=calc(),sum=S.bk.reduce((a,b)=>a+bkEur(b),0),paid=S.bk.filter(b=>b.paid).reduce((a,b)=>a+bkEur(b),0),[cd,cn]=chkCount();
  const nights=Object.values(P.days).filter(x=>x.p).length,cov=Object.keys(P.days).filter(d=>P.days[d].p&&stayOn(d)).length,fl=S.bk.filter(b=>b.t==='flug').length;
  const nx=bkSorted().find(b=>b.d1&&b.d1>=iso(new Date()));
@@ -1447,6 +1462,103 @@ tdlg.addEventListener('change',e=>{const k=e.target.dataset.tchk;if(k){if(e.targ
  const sec=e.target.closest('.tchk'),c=sec.querySelector('.cnt'),all=sec.querySelectorAll('input'),d=[...all].filter(x=>x.checked).length;c.textContent=d+'/'+all.length;c.classList.toggle('ok',d===all.length)}
  if(e.target.name==='place'&&tEdit&&tEdit.t==='stay'&&!tEdit.id){const i=S.stops.findIndex(s=>s.id===e.target.value),fm=e.target.form;if(i>=0){const sc=schedule()[i];fm.d1.value=iso(sc.ci);fm.d2.value=iso(sc.co)}}});
 
+/* ---------- Route teilen, Mitreisende und iPhone-App ----------
+   Teilen: Die Route steckt komplett im Link (#r=…), es wird nichts hochgeladen.
+   Mitreisende: Wer einen geteilten Link öffnet, kann die Route als Mitreisende speichern (S.fr). */
+const SITE='https://kiliberlin.github.io/reiseatlas/';
+const FCOL=['#2a9d8f','#8e6cf0','#e76f51','#1d9bf0','#c9a227','#d6409f'];
+const appB=()=>window.ReiseatlasApp&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.reiseatlas;
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const dR=(a,b)=>{const A=parseD(a),B=parseD(b);return A&&B?`${dShort(A)} bis ${dShort(B)}`:''};
+const nN=(a,b)=>Math.max(0,Math.round((parseD(b)-parseD(a))/864e5));
+function meId(){if(!S.me){S.me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);save()}return S.me}
+/* Eigene Route als Link */
+function shareData(){const sch=schedule(),ids=new Set(S.stops.map(s=>s.id));
+ return {v:1,id:meId(),nm:cpClean(S.nm||'',30),s:S.stops.map((s,i)=>[s.id,iso(sch[i].ci),iso(sch[i].co)]),cp:(S.cp||[]).filter(o=>ids.has(o.id)).map(o=>({id:o.id,n:o.n,lat:+(+o.lat).toFixed(3),lon:+(+o.lon).toFixed(3),c:o.c}))}}
+const shareUrl=()=>SITE+'#r='+b64e(JSON.stringify(shareData()));
+async function shareRoute(){if(!S.stops.length){toast('Plane zuerst ein paar Stopps, dann kannst du die Route teilen.');return}
+ if(!S.nm){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null)return;S.nm=cpClean(n,30);save()}
+ const url=shareUrl(),sch=schedule(),text=`${S.nm?S.nm+'s':'Meine'} Route durch Südostasien: ${S.stops.length} Stopps, ${dR(iso(sch[0].ci),iso(sch[sch.length-1].co))}. Öffne den Link und speichere mich als Mitreisende(n), dann siehst du, wo wir uns treffen können.`;
+ const app=appB();if(app){app.postMessage({type:'share',url,text});return}
+ if(navigator.share){try{await navigator.share({title:'Meine Route im Reiseatlas',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);toast('Link kopiert. Schick ihn deinen Freunden.')}catch(e){prompt('Diesen Link kopieren und verschicken:',url)}}
+window.shareRoute=shareRoute;
+/* Geteilte Route lesen und prüfen */
+function parseShare(str){try{const m=/#r=([A-Za-z0-9_-]+)/.exec(str||'');if(!m)return null;const d=JSON.parse(b64d(m[1]));
+ if(!d||d.v!==1||!Array.isArray(d.s)||!/^u[a-z0-9]{6,20}$/.test(d.id||''))return null;
+ const cp=(Array.isArray(d.cp)?d.cp:[]).filter(o=>o&&/^cp[a-z0-9]{4,14}$/.test(o.id)&&C[o.c]&&isFinite(+o.lat)&&isFinite(+o.lon)).map(o=>({id:o.id,n:cpClean(o.n),lat:+o.lat,lon:+o.lon,c:o.c})).slice(0,40);
+ const s=d.s.filter(x=>Array.isArray(x)&&(PI[x[0]]&&!PI[x[0]].cu||cp.some(o=>o.id===x[0]))&&parseD(x[1])&&parseD(x[2])&&x[2]>=x[1]).map(x=>[x[0],x[1],x[2]]).slice(0,80);
+ if(!s.length)return null;return {id:d.id,nm:cpClean(d.nm||'',30)||'Mitreisende(r)',s,cp}}catch(e){return null}}
+function frPlace(f,id){const o=(f.cp||[]).find(o=>o.id===id);if(o)return {id,n:o.n,c:o.c,lat:o.lat,lon:o.lon};const p=PI[id];return p&&!p.cu?{id,n:p.n,c:p.c,lat:p.lat,lon:p.lon}:null}
+const frStops=f=>(f.s||[]).map(x=>{const p=frPlace(f,x[0]);return p?{...p,ci:x[1],co:x[2]}:null}).filter(Boolean);
+function myStops(){const sch=schedule();return S.stops.map((s,i)=>({...PI[s.id],ci:iso(sch[i].ci),co:iso(sch[i].co)}))}
+/* Wann seid ihr am selben Ort oder im selben Land? */
+function overlaps(f){const A=myStops(),B=frStops(f),out=[];
+ A.forEach(a=>B.forEach(b=>{const d1=a.ci>b.ci?a.ci:b.ci,d2=a.co<b.co?a.co:b.co;if(d1>=d2)return;
+  const k=km(a,b),same=a.id===b.id||k<25;if(!same&&a.c!==b.c)return;out.push({d1,d2,same,a,b,k:Math.round(k)})}));
+ out.sort((x,y)=>x.d1.localeCompare(y.d1)||(y.same-x.same));return out}
+function frHere(id,ci,co){const a=iso(ci),b=iso(co),me=PI[id],L=[];
+ (S.fr||[]).forEach(f=>frStops(f).forEach(s=>{const d1=a>s.ci?a:s.ci,d2=b<s.co?b:s.co;if(d1<d2&&(s.id===id||km(s,me)<25))L.push(`<span class="frh" style="--fc:${f.col}">👥 ${esc(f.nm)} ist auch hier: ${dR(d1,d2)}</span>`)}));return L.join('')}
+window.frHere=frHere;
+/* Karte: Routen der Mitreisenden gestrichelt in ihrer Farbe */
+window.frSvg=()=>(S.fr||[]).filter(f=>f.show!==0).map(f=>{const pts=frStops(f).map(s=>P(s.lat,s.lon));let d='';
+ for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],dx=x2-x1,dy=y2-y1;if(!dx&&!dy)continue;d+=`M${x1} ${y1}Q${((x1+x2)/2+dy*.18).toFixed(1)} ${((y1+y2)/2-dx*.18).toFixed(1)} ${x2} ${y2}`}
+ return `<g class="fr" style="--fc:${f.col}">${d?`<path d="${d}"/>`:''}${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}"/>`).join('')}</g>`}).join('');
+function addFriend(d){S.fr=S.fr||[];const i=S.fr.findIndex(f=>f.id===d.id),used=S.fr.map(f=>f.col);
+ const f={...d,col:i>=0?S.fr[i].col:(FCOL.find(c=>!used.includes(c))||FCOL[S.fr.length%FCOL.length]),show:1,at:Date.now()};
+ if(i>=0)S.fr[i]=f;else S.fr.push(f);update();return i>=0}
+function adoptRoute(d){if(S.stops.length&&!confirm('Deine jetzige Route wird durch diese ersetzt. Buchungen und Checkliste bleiben. Fortfahren?'))return;
+ const cps=S.cp||[];d.cp.forEach(o=>{if(!cps.some(x=>x.id===o.id))cps.push(o)});S.cp=cps;cpApply(S.cp);if(window.cpRefresh)cpRefresh();
+ S.stops=d.s.filter(x=>PI[x[0]]).map(x=>({id:x[0],n:Math.max(1,nN(x[1],x[2]))}));if(d.s[0])S.start=d.s[0][1];optMsg='';update();toast('Route übernommen')}
+/* Fenster beim Öffnen eines geteilten Links */
+const fdlg=$('#frdlg');let fIn=null;
+function showShared(d){fIn=d;const st=frStops(d),known=(S.fr||[]).some(f=>f.id===d.id),mine=d.id===S.me,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.ReiseatlasApp;
+ const cs=[...new Set(st.map(s=>C[s.c].n))];
+ fdlg.querySelector('.fbody').innerHTML=mine?`<h2>Das ist deine eigene Route</h2><p>Diesen Link kannst du an Freunde schicken. Wenn sie ihn öffnen, können sie dich als Mitreisende(n) speichern.</p><div class="trow"><button class="btn" data-fact="x">OK</button></div>`
+ :`<p class="fkick">Geteilte Route</p><h2>${esc(d.nm)}</h2><p class="fsub">${st.length} Stopps · ${dR(st[0].ci,st[st.length-1].co)} · ${esc(cs.join(', '))}</p>
+ <ol class="flist">${st.map(s=>`<li><i style="background:${CCOL[s.c]}"></i><b>${esc(s.n)}</b><span>${dR(s.ci,s.co)}</span></li>`).join('')}</ol>
+ <div class="fbtns"><button class="btn" data-fact="add">${known?'Mitreisende(n) aktualisieren':'Als Mitreisende(n) speichern'}</button><button class="ghost" data-fact="adopt">Als meine Route übernehmen</button><button class="ghost" data-fact="x">Schließen</button></div>
+ <p class="small">Mitreisende erscheinen gestrichelt auf deiner Karte. Unter „Meine Reise › Freunde“ siehst du, wann ihr am selben Ort seid. Alles bleibt auf deinem Gerät.</p>
+ ${ios?`<p class="small"><a href="reiseatlas://app/index.html#r=${location.hash.slice(3)}">In der Reiseatlas-App öffnen</a></p>`:''}`;
+ if(!fdlg.open)fdlg.showModal()}
+fdlg.addEventListener('click',e=>{if(e.target===fdlg){fdlg.close();return}const b=e.target.closest('[data-fact]');if(!b)return;const a=b.dataset.fact;
+ if(a==='add'&&fIn){const up=addFriend(fIn);fdlg.close();toast(`${fIn.nm} ${up?'aktualisiert':'gespeichert'} ✓`);openTrip('fr')}
+ else if(a==='adopt'&&fIn){fdlg.close();adoptRoute(fIn)}else fdlg.close()});
+fdlg.addEventListener('close',()=>{fIn=null;if(/^#r=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
+window.frFromHash=()=>{if(!/^#r=/.test(location.hash))return false;const d=parseShare(location.hash);if(d)showShared(d);else{toast('Dieser Link ist unvollständig oder beschädigt.');try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}return true};
+/* Tab „Freunde“ im Fenster „Meine Reise“ */
+window.frHTML=()=>{const F=S.fr||[];
+ return `<div class="finv"><h3>Mit Freunden planen</h3><p class="small">Schick deine Route als Link. Deine Freunde planen ihre Route im Reiseatlas und schicken dir ihren Link zurück. Dann siehst du hier, wann ihr am selben Ort oder im selben Land seid, und könnt Etappen zusammen reisen.</p>
+ <div class="trow"><button class="btn" data-fact="share">${appB()?'Route teilen':'🔗 Meine Route teilen'}</button>${S.nm?`<button class="ghost sm" data-fact="name">Name: ${esc(S.nm)} ✎</button>`:''}</div>
+ <form class="fpaste" data-fpaste><label class="tf w"><span>Link von Freunden einfügen</span><input name="u" type="url" inputmode="url" placeholder="https://kiliberlin.github.io/reiseatlas/#r=…" autocomplete="off"></label><button class="ghost" type="submit">Öffnen</button></form></div>
+ ${F.length?F.map((f,j)=>{const st=frStops(f),ov=overlaps(f),same=ov.filter(o=>o.same),near=ov.filter(o=>!o.same);
+  return `<section class="fcard" style="--fc:${f.col}"><div class="fhd"><i></i><div><b>${esc(f.nm)}</b><small>${st.length} Stopps · ${st.length?dR(st[0].ci,st[st.length-1].co):''}</small></div>
+  <label class="fsw"><input type="checkbox" data-fshow="${j}" ${f.show!==0?'checked':''}> Auf der Karte</label><button class="ghost sm" data-fact="rm" data-j="${j}" aria-label="${esc(f.nm)} entfernen">Entfernen</button></div>
+  ${!S.stops.length?'<p class="small">Plane deine eigene Route, dann erscheinen hier eure gemeinsamen Tage.</p>':!ov.length?`<p class="fnone">Eure Reisen überschneiden sich noch nicht. ${esc(f.nm)} ist ${st.length?dR(st[0].ci,st[st.length-1].co):''} unterwegs.</p>`:''}
+  ${same.length?`<h4>🤝 Am selben Ort</h4><ul>${same.map(o=>`<li><b>${esc(o.a.n)}</b> · ${dR(o.d1,o.d2)} <span class="num">(${nN(o.d1,o.d2)} ${nN(o.d1,o.d2)===1?'Nacht':'Nächte'})</span></li>`).join('')}</ul>`:''}
+  ${near.length?`<h4>📍 Im selben Land, an verschiedenen Orten</h4><ul>${near.map(o=>`<li>${dR(o.d1,o.d2)}: du in <b>${esc(o.a.n)}</b>, ${esc(f.nm)} in <b>${esc(o.b.n)}</b> <span class="num">(ca. ${o.k} km)</span></li>`).join('')}</ul>`:''}
+  <details class="fall"><summary>Route von ${esc(f.nm)}</summary><ol class="flist">${st.map(s=>`<li><i style="background:${CCOL[s.c]}"></i><b>${esc(s.n)}</b><span>${dR(s.ci,s.co)}</span></li>`).join('')}</ol><button class="ghost sm" data-fact="adoptf" data-j="${j}">Diese Route übernehmen</button></details></section>`}).join('')
+ :`<div class="tempty"><b>Noch keine Mitreisenden</b><p>Sobald dir jemand seine Route schickt und du den Link öffnest, erscheint die Person hier.</p></div>`}`};
+tdlg.addEventListener('click',e=>{const b=e.target.closest('[data-fact]');if(!b)return;const a=b.dataset.fact,j=+b.dataset.j,F=S.fr||[];
+ if(a==='share')shareRoute();
+ else if(a==='name'){const n=prompt('Dein Name für Freunde:',S.nm||'');if(n!==null){S.nm=cpClean(n,30);save();tripRender()}}
+ else if(a==='rm'&&F[j]){if(confirm(`${F[j].nm} aus deinen Mitreisenden entfernen?`)){F.splice(j,1);update()}}
+ else if(a==='adoptf'&&F[j])adoptRoute(F[j])
+ else if(a==='rem'){S.rem=S.rem?0:1;save();appSync(true);tripRender();if(S.rem)toast('Erinnerungen sind an')}});
+tdlg.addEventListener('change',e=>{const k=e.target.dataset.fshow;if(k===undefined)return;const f=(S.fr||[])[+k];if(f){f.show=e.target.checked?1:0;save();drawRoute();declutter()}});
+tdlg.addEventListener('submit',e=>{const f=e.target.closest('[data-fpaste]');if(!f)return;e.preventDefault();const d=parseShare(f.u.value.trim());
+ if(!d){toast('Das ist kein gültiger Reiseatlas-Link.');return}tdlg.close();showShared(d)});
+/* iPhone-App: Reisedaten für Widget und Erinnerungen */
+let apT=0;
+function appSync(now){const app=appB();if(!app)return;clearTimeout(apT);apT=setTimeout(()=>{const st=myStops();
+ app.postMessage({type:'trip',rem:!!S.rem,stops:st.map(s=>({n:s.n,c:C[s.c].n,d1:s.ci,d2:s.co})),
+  bk:bkSorted().filter(b=>b.d1).map(b=>({id:b.id,k:b.t,title:BT[b.t][1]+' '+bkTitle(b),d1:b.d1,t1:b.t1||'',d2:b.d2||''}))})},now?0:600)}
+window.appSync=appSync;
+window.appRemDenied=()=>{S.rem=0;save();if(tdlg.open)tripRender()};
+window.appExtras=()=>appB()?`<div class="fapp"><h3>Am iPhone</h3><div class="trow"><button class="${S.rem?'btn':'ghost'}" data-fact="rem" aria-pressed="${!!S.rem}">${S.rem?'🔔 Erinnerungen sind an':'🔕 Erinnerungen einschalten'}</button><button class="ghost" data-fact="share">Route teilen</button></div>
+ <p class="small">Erinnert dich eine Woche und einen Tag vor Abreise, am Vorabend jeder Buchung und drei Stunden vor Flügen und Abfahrten. Das Widget „Reiseatlas“ zeigt dir auf dem Homescreen, wie viele Tage es noch sind.</p></div>`:'';
+
 /* ---------- Konto: Route, Buchungen und Checkliste online speichern (Supabase) ----------
    Zum Einrichten nur diese zwei Werte aus Supabase eintragen (Project Settings → API):
    url = Project URL, key = anon/publishable key (der öffentliche Schlüssel, NICHT der service_role/secret key). */
@@ -1534,7 +1646,7 @@ window.addEventListener('online',()=>{if(sbOn&&ses)push(true)});
 acctUI();
 
 tdlg.addEventListener('close',()=>{tEdit=null;if(TH[location.hash.slice(1)])try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
-update();renderPanel();fromHash();
+update();renderPanel();fromHash();appSync(true);
 }
 </script>
 <dialog id="gdlg" aria-label="Fotogalerie"><figure><img alt="" decoding="async"><button class="gbtn p" data-g="p" aria-label="Vorheriges Foto">‹</button><button class="gbtn n" data-g="n" aria-label="Nächstes Foto">›</button><button class="gbtn x" data-g="x" aria-label="Galerie schließen">×</button></figure><div class="gcats" role="group" aria-label="Fotoart"></div><div class="gdots"></div><p class="gcap"></p></dialog>
