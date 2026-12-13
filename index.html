@@ -506,7 +506,12 @@ footer p{margin:0;font-size:14px;color:#d5daf7}
 .fbody{padding:26px 24px 22px}.fbody h2{font-size:30px;margin:2px 0 4px}.fkick{margin:0;font-weight:700;color:var(--coral);font-size:13px;letter-spacing:.06em;text-transform:uppercase}.fsub{margin:0 0 14px;color:var(--mut)}
 .flist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;max-height:34vh;overflow:auto}.flist li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.flist i{width:10px;height:10px;border-radius:50%}.flist span{color:var(--mut);font-size:13.5px}
 .fbtns{display:grid;gap:8px;margin-bottom:10px}
-.finv,.fapp{padding:16px;border-radius:22px;background:var(--sky);margin-bottom:16px}.finv h3,.fapp h3{margin:0 0 6px}.fapp{margin-top:16px}
+.finv,.fapp{padding:16px;border-radius:22px;background:var(--sky);margin-bottom:16px}.finv h3,.fapp h3{margin:0 0 6px}
+.flive{color:#1f8a5b;font-weight:800}
+.fgrp{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.fgrp.on{border:2px solid var(--blue)}
+.fgrp b{display:block}.fgrp small{display:block;color:var(--mut);margin:2px 0 6px}
+.fgrp .trow,.fcard>.trow{margin-top:8px}.fapp{margin-top:16px}
 .fpaste{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.fpaste .tf{flex:1;margin:0;min-width:0}
 .fcard{border:1px solid var(--line);border-left:6px solid var(--fc);border-radius:22px;padding:14px 16px;margin-bottom:14px}
 .fhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fhd>i{width:14px;height:14px;border-radius:50%;background:var(--fc)}.fhd>div{flex:1;min-width:140px}.fhd small{display:block;color:var(--mut)}
@@ -907,7 +912,7 @@ function cpApply(list){for(let i=PL.length-1;i>=0;i--)if(PL[i].cu){delete PI[PL[
   const p={id:o.id,c:o.c,n,s:n,lat,lon,d:nr?`Eigener Ort, ca. ${Math.max(1,Math.round(nd))} km von ${nr.n}`:'Eigener Ort',nn:2,f:nr?nr.f:n,q:n,isl:false,g:nr?nr.g:'m',fe:nr&&nd<40?nr.fe:null,cu:true};
   PL.push(p);PI[p.id]=p})}
 function load(){try{const s=JSON.parse(localStorage.getItem(LSK));if(s&&Array.isArray(s.stops)){cpApply(s.cp);s.stops=s.stops.filter(x=>PI[x.id]&&PI[x.id].c!=='mm');if(!parseD(s.start))s.start=defStart();return s}}catch(e){}return null}
-let lastJ=null;function save(){const j=JSON.stringify(tripData()),ch=lastJ!==null&&j!==lastJ;if(ch)S.ts=Date.now();lastJ=j;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(ch&&window.cloudPush)cloudPush();if(window.appSync)appSync()}
+let lastJ=null;function save(){const j=JSON.stringify(tripData()),ch=lastJ!==null&&j!==lastJ;if(ch)S.ts=Date.now();lastJ=j;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(ch&&window.cloudPush)cloudPush();if(window.liveSave)liveSave();if(window.appSync)appSync()}
 let S=load()||{stops:[],opt:{},pers:2,style:1,flight:800,buf:10,start:defStart()};
 let sel=null,tab='einreise',conv=50;
 
@@ -1306,7 +1311,7 @@ $('#buf').addEventListener('input',e=>{S.buf=+e.target.value;update()});
 $('#start').addEventListener('change',e=>{if(parseD(e.target.value)){S.start=e.target.value;update()}});
 const bySlug=s=>Object.keys(C).find(c=>C[c].slug===s);
 const TH={'meine-reise':'over',kalender:'cal',buchungen:'bk',checkliste:'chk',freunde:'fr'};
-function fromHash(){if(window.frFromHash&&frFromHash())return;const h=location.hash.slice(1);if(TH[h]){openTrip(TH[h]);return}const c=bySlug(h);if(c&&c!==sel)select(c);else if(!c&&sel&&location.hash)reset()}
+function fromHash(){if(window.invFromHash&&invFromHash())return;if(window.frFromHash&&frFromHash())return;const h=location.hash.slice(1);if(TH[h]){openTrip(TH[h]);return}const c=bySlug(h);if(c&&c!==sel)select(c);else if(!c&&sel&&location.hash)reset()}
 window.addEventListener('hashchange',fromHash);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)reset();
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,dialog'))return;const r=hero.getBoundingClientRect();if(r.bottom<innerHeight/2||r.top>innerHeight/2)return;
@@ -1494,15 +1499,18 @@ const shareUrl=()=>SITE+'#r='+b64e(JSON.stringify(shareData()));
 async function shareRoute(){if(!S.stops.length){toast('Plane zuerst ein paar Stopps, dann kannst du die Route teilen.');return}
  if(!S.nm){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null)return;S.nm=cpClean(n,30);save()}
  const url=shareUrl(),sch=schedule(),text=`${S.nm?S.nm+'s':'Meine'} Route durch Südostasien: ${S.stops.length} Stopps, ${dR(iso(sch[0].ci),iso(sch[sch.length-1].co))}. Öffne den Link und speichere mich als Mitreisende(n), dann siehst du, wo wir uns treffen können.`;
- const app=appB();if(app){app.postMessage({type:'share',url,text});return}
- if(navigator.share){try{await navigator.share({title:'Meine Route im Reiseatlas',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ await shareLink(url,text,'Meine Route im Reiseatlas')}
+async function shareLink(url,text,title){const app=appB();if(app){app.postMessage({type:'share',url,text});return}
+ if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast('Link kopiert. Schick ihn deinen Freunden.')}catch(e){prompt('Diesen Link kopieren und verschicken:',url)}}
 window.shareRoute=shareRoute;
 /* Geteilte Route lesen und prüfen */
+function vRoute(s0,cp0){const cp=(Array.isArray(cp0)?cp0:[]).filter(o=>o&&/^cp[a-z0-9]{4,14}$/.test(o.id)&&C[o.c]&&isFinite(+o.lat)&&isFinite(+o.lon)).map(o=>({id:o.id,n:cpClean(o.n),lat:+o.lat,lon:+o.lon,c:o.c})).slice(0,40);
+ const s=(Array.isArray(s0)?s0:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&(PI[x[0]]&&!PI[x[0]].cu||cp.some(o=>o.id===x[0]))&&parseD(x[1])&&parseD(x[2])&&x[2]>=x[1]).map(x=>[x[0],x[1],x[2]]).slice(0,80);
+ return {s,cp}}
 function parseShare(str){try{const m=/#r=([A-Za-z0-9_-]+)/.exec(str||'');if(!m)return null;const d=JSON.parse(b64d(m[1]));
  if(!d||d.v!==1||!Array.isArray(d.s)||!/^u[a-z0-9]{6,20}$/.test(d.id||''))return null;
- const cp=(Array.isArray(d.cp)?d.cp:[]).filter(o=>o&&/^cp[a-z0-9]{4,14}$/.test(o.id)&&C[o.c]&&isFinite(+o.lat)&&isFinite(+o.lon)).map(o=>({id:o.id,n:cpClean(o.n),lat:+o.lat,lon:+o.lon,c:o.c})).slice(0,40);
- const s=d.s.filter(x=>Array.isArray(x)&&(PI[x[0]]&&!PI[x[0]].cu||cp.some(o=>o.id===x[0]))&&parseD(x[1])&&parseD(x[2])&&x[2]>=x[1]).map(x=>[x[0],x[1],x[2]]).slice(0,80);
+ const {s,cp}=vRoute(d.s,d.cp);
  if(!s.length)return null;return {id:d.id,nm:cpClean(d.nm||'',30)||'Mitreisende(r)',s,cp}}catch(e){return null}}
 function frPlace(f,id){const o=(f.cp||[]).find(o=>o.id===id);if(o)return {id,n:o.n,c:o.c,lat:o.lat,lon:o.lon};const p=PI[id];return p&&!p.cu?{id,n:p.n,c:p.c,lat:p.lat,lon:p.lon}:null}
 const frStops=f=>(f.s||[]).map(x=>{const p=frPlace(f,x[0]);return p?{...p,ci:x[1],co:x[2]}:null}).filter(Boolean);
@@ -1543,21 +1551,21 @@ fdlg.addEventListener('close',()=>{fIn=null;if(/^#r=/.test(location.hash))try{hi
 window.frFromHash=()=>{if(!/^#r=/.test(location.hash))return false;const d=parseShare(location.hash);if(d)showShared(d);else{toast('Dieser Link ist unvollständig oder beschädigt.');try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}return true};
 /* Tab „Freunde“ im Fenster „Meine Reise“ */
 window.frHTML=()=>{const F=S.fr||[];
- return `<div class="finv"><h3>Mit Freunden planen</h3><p class="small">Schick deine Route als Link. Deine Freunde planen ihre Route im Reiseatlas und schicken dir ihren Link zurück. Dann siehst du hier, wann ihr am selben Ort oder im selben Land seid, und könnt Etappen zusammen reisen.</p>
+ return `${window.liveHTML?liveHTML():''}<div class="finv"><h3>Mit Freunden planen</h3><p class="small">Schick deine Route als Link. Deine Freunde planen ihre Route im Reiseatlas und schicken dir ihren Link zurück. Dann siehst du hier, wann ihr am selben Ort oder im selben Land seid, und könnt Etappen zusammen reisen.</p>
  <div class="trow"><button class="btn" data-fact="share">${appB()?'Route teilen':'🔗 Meine Route teilen'}</button>${S.nm?`<button class="ghost sm" data-fact="name">Name: ${esc(S.nm)} ✎</button>`:''}</div>
  <form class="fpaste" data-fpaste><label class="tf w"><span>Link von Freunden einfügen</span><input name="u" type="url" inputmode="url" placeholder="https://kiliberlin.github.io/reiseatlas/#r=…" autocomplete="off"></label><button class="ghost" type="submit">Öffnen</button></form></div>
  ${F.length?F.map((f,j)=>{const st=frStops(f),ov=overlaps(f),same=ov.filter(o=>o.same),near=ov.filter(o=>!o.same);
-  return `<section class="fcard" style="--fc:${f.col}"><div class="fhd"><i></i><div><b>${esc(f.nm)}</b><small>${st.length} Stopps · ${st.length?dR(st[0].ci,st[st.length-1].co):''}</small></div>
+  return `<section class="fcard" style="--fc:${f.col}"><div class="fhd"><i></i><div><b>${esc(f.nm)}</b><small>${f.cl?'<span class="flive">● live</span> · ':''}${st.length} Stopps${st.length?' · '+dR(st[0].ci,st[st.length-1].co):''}</small></div>
   <label class="fsw"><input type="checkbox" data-fshow="${j}" ${f.show!==0?'checked':''}> Auf der Karte</label><button class="ghost sm" data-fact="rm" data-j="${j}" aria-label="${esc(f.nm)} entfernen">Entfernen</button></div>
   ${!S.stops.length?'<p class="small">Plane deine eigene Route, dann erscheinen hier eure gemeinsamen Tage.</p>':!ov.length?`<p class="fnone">Eure Reisen überschneiden sich noch nicht. ${esc(f.nm)} ist ${st.length?dR(st[0].ci,st[st.length-1].co):''} unterwegs.</p>`:''}
   ${same.length?`<h4>🤝 Am selben Ort</h4><ul>${same.map(o=>`<li><b>${esc(o.a.n)}</b> · ${dR(o.d1,o.d2)} <span class="num">(${nN(o.d1,o.d2)} ${nN(o.d1,o.d2)===1?'Nacht':'Nächte'})</span></li>`).join('')}</ul>`:''}
   ${near.length?`<h4>📍 Im selben Land, an verschiedenen Orten</h4><ul>${near.map(o=>`<li>${dR(o.d1,o.d2)}: du in <b>${esc(o.a.n)}</b>, ${esc(f.nm)} in <b>${esc(o.b.n)}</b> <span class="num">(ca. ${o.k} km)</span></li>`).join('')}</ul>`:''}
-  <details class="fall"><summary>Route von ${esc(f.nm)}</summary><ol class="flist">${st.map(s=>`<li><i style="background:${CCOL[s.c]}"></i><b>${esc(s.n)}</b><span>${dR(s.ci,s.co)}</span></li>`).join('')}</ol><button class="ghost sm" data-fact="adoptf" data-j="${j}">Diese Route übernehmen</button></details></section>`}).join('')
+  <details class="fall"><summary>Route von ${esc(f.nm)}</summary><ol class="flist">${st.map(s=>`<li><i style="background:${CCOL[s.c]}"></i><b>${esc(s.n)}</b><span>${dR(s.ci,s.co)}</span></li>`).join('')}</ol><button class="ghost sm" data-fact="adoptf" data-j="${j}">Diese Route übernehmen</button></details>${f.cl&&window.liveCard?liveCard(f):''}</section>`}).join('')
  :`<div class="tempty"><b>Noch keine Mitreisenden</b><p>Sobald dir jemand seine Route schickt und du den Link öffnest, erscheint die Person hier.</p></div>`}`};
 tdlg.addEventListener('click',e=>{const b=e.target.closest('[data-fact]');if(!b)return;const a=b.dataset.fact,j=+b.dataset.j,F=S.fr||[];
  if(a==='share')shareRoute();
  else if(a==='name'){const n=prompt('Dein Name für Freunde:',S.nm||'');if(n!==null){S.nm=cpClean(n,30);save();tripRender()}}
- else if(a==='rm'&&F[j]){if(confirm(`${F[j].nm} aus deinen Mitreisenden entfernen?`)){F.splice(j,1);update()}}
+ else if(a==='rm'&&F[j]){if(F[j].cl&&window.liveUnfriend){liveUnfriend(F[j]);return}if(confirm(`${F[j].nm} aus deinen Mitreisenden entfernen?`)){F.splice(j,1);update()}}
  else if(a==='adoptf'&&F[j])adoptRoute(F[j])
  else if(a==='rem'){S.rem=S.rem?0:1;save();appSync(true);tripRender();if(S.rem)toast('Erinnerungen sind an')}});
 tdlg.addEventListener('change',e=>{const k=e.target.dataset.fshow;if(k===undefined)return;const f=(S.fr||[])[+k];if(f){f.show=e.target.checked?1:0;save();drawRoute();declutter()}});
@@ -1576,7 +1584,7 @@ window.appExtras=()=>appB()?`<div class="fapp"><h3>Am iPhone</h3><div class="tro
 /* ---------- Konto: Route, Buchungen und Checkliste online speichern (Supabase) ----------
    Zum Einrichten nur diese zwei Werte aus Supabase eintragen (Project Settings → API):
    url = Project URL, key = anon/publishable key (der öffentliche Schlüssel, NICHT der service_role/secret key). */
-const SB={url:'',key:''};
+const SB={url:'https://tkpzdenrybxlsgfcznjj.supabase.co',key:'sb_publishable_y8357rhZeK99O8I-JQXeLQ_1shvoSpk'};
 const SBK='reiseatlas-konto',SBL='reiseatlas-konto-geraet';
 const sbOn=!!(SB.url&&SB.key);
 let ses=null,cst='',cT=0,busy=false;
@@ -1642,7 +1650,7 @@ function acctUI(){const b=$('#acctbtn');if(b){b.classList.toggle('in',!!ses);b.s
 function openAcct(){if(!adlg.open)adlg.showModal();acctUI();const f=adlg.querySelector('input');if(f)setTimeout(()=>f.focus(),30)}
 adlg.addEventListener('click',async e=>{if(e.target===adlg){adlg.close();return}const b=e.target.closest('[data-aact]');if(!b)return;const a=b.dataset.aact;
  if(a==='close')adlg.close();else if(a==='reg'||a==='login'){adlg.dataset.mode=a;acctUI()}
- else if(a==='out'){clearTimeout(cT);try{await sbFetch('/auth/v1/logout',{method:'POST'},true)}catch(_){}sesSave(null);cst='';acctUI();toast('Abgemeldet. Die Reise bleibt auf diesem Gerät gespeichert.')}
+ else if(a==='out'){clearTimeout(cT);try{await sbFetch('/auth/v1/logout',{method:'POST'},true)}catch(_){}sesSave(null);cst='';acctUI();if(window.liveOff)liveOff();toast('Abgemeldet. Die Reise bleibt auf diesem Gerät gespeichert.')}
  else if(a==='sync'){await pull(false);if(cst==='ok')acctMsg('Abgeglichen.',true)}
  else if(a==='wipe'){if(!confirm('Die online gespeicherte Reise wirklich löschen? Das lässt sich nicht rückgängig machen.'))return;
   try{await sbFetch(`/rest/v1/trips?user_id=eq.${ses.id}`,{method:'DELETE'},true);localStorage.removeItem(SBL);acctMsg('Die Daten im Konto sind gelöscht. Melde dich ab, damit sie nicht neu gespeichert werden.',true)}catch(err){acctMsg(err.message)}}
@@ -1652,9 +1660,125 @@ adlg.addEventListener('submit',async e=>{const f=e.target.closest('[data-aform]'
  btn.disabled=true;acctMsg(reg?'Konto wird erstellt …':'Anmelden …',true);
  try{const r=reg?await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})}):await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
   if(!r||!r.access_token){acctMsg('Fast geschafft: Bitte bestätige die E-Mail, die wir dir geschickt haben, und melde dich danach an.',true);adlg.dataset.mode='login';btn.disabled=false;return}
-  sesSave(sesFrom(r));adlg.dataset.mode='';acctUI();await pull(true);acctUI();toast(reg?'Konto erstellt, deine Reise wird jetzt online gespeichert':'Angemeldet, deine Reise wird abgeglichen')}
+  sesSave(sesFrom(r));adlg.dataset.mode='';acctUI();await pull(true);acctUI();if(window.liveOn)liveOn();toast(reg?'Konto erstellt, deine Reise wird jetzt online gespeichert':'Angemeldet, deine Reise wird abgeglichen')}
  catch(err){acctMsg(err.message);btn.disabled=false}});
-if(sbOn&&ses)pull(true);
+/* ---------- Freunde live (Supabase) ----------
+   profiles: Name, Einladungscode und Route (nur Orte und Daten) – sichtbar für verbundene Freunde.
+   friendships: entstehen nur über eine Einladung (rpc add_friend).
+   groups: gemeinsame Reise, deren Route alle Mitglieder bearbeiten (rpc start_group / add_to_group).
+   Änderungen kommen per Realtime-WebSocket sofort an; zusätzlich wird beim Zurückkehren und alle 90 s abgeglichen. */
+const INV='reiseatlas-einladung';
+let me={code:'',nm:''},grps=[],gMem={},lastProf='',lastGrp='',cfBusy=false,liveOk=false,rtWs=null,rtHb=0,rtRef=1,rtTry=0,rtOff=true,cfPoll=0;
+const myRoute=()=>{const d=shareData();return {s:d.s,cp:d.cp}};
+const grpRoute=()=>({start:S.start,stops:S.stops.map(s=>({id:s.id,n:s.n})),cp:(S.cp||[]).filter(o=>S.stops.some(s=>s.id===o.id))});
+const who=id=>id===(ses&&ses.id)?'Du':((S.fr||[]).find(f=>f.cl===id)||{}).nm||'Jemand';
+const okUid=x=>/^[0-9a-f-]{36}$/.test(x||'');
+/* eigenes Profil speichern (liefert den Einladungscode) */
+async function profNow(){if(!sbOn||!ses)return;const body={id:ses.id,nm:cpClean(S.nm||'',30),route:myRoute(),updated_at:new Date().toISOString()};
+ const r=await sbFetch('/rest/v1/profiles?on_conflict=id&select=code,nm',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)},true);
+ lastProf=JSON.stringify([body.nm,body.route]);if(r&&r[0])me={code:r[0].code,nm:r[0].nm}}
+let pT=0,gT=0;
+function profPush(){if(!sbOn||!ses)return;clearTimeout(pT);pT=setTimeout(()=>{const k=JSON.stringify([cpClean(S.nm||'',30),myRoute()]);if(k!==lastProf)profNow().catch(()=>{})},1500)}
+/* gemeinsame Reise: eigene Änderungen hochladen, fremde übernehmen */
+function grpPush(){if(!sbOn||!ses||!S.grp)return;clearTimeout(gT);gT=setTimeout(async()=>{const r=grpRoute(),k=JSON.stringify(r);if(k===lastGrp)return;
+ try{const res=await sbFetch(`/rest/v1/groups?id=eq.${S.grp}&select=id`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({route:r,by_user:ses.id,updated_at:new Date().toISOString()})},true);
+  lastGrp=k;if(Array.isArray(res)&&!res.length){S.grp=null;save();toast('Diese gemeinsame Reise gibt es nicht mehr.')}}catch(e){}},1200)}
+function grpApply(g,quiet){if(!g||g.id!==S.grp||!g.route)return;const k=JSON.stringify(g.route);if(k===lastGrp)return;const r=g.route,v=vRoute([],r.cp);
+ const cps=S.cp||[];v.cp.forEach(o=>{if(!cps.some(x=>x.id===o.id))cps.push(o)});S.cp=cps;cpApply(S.cp);if(window.cpRefresh)cpRefresh();
+ const st=(Array.isArray(r.stops)?r.stops:[]).filter(x=>x&&PI[x.id]&&PI[x.id].c!=='mm').map(x=>({id:x.id,n:Math.max(1,Math.min(90,x.n|0||1))})).slice(0,80);
+ const same=JSON.stringify(st)===JSON.stringify(S.stops.map(s=>({id:s.id,n:s.n})))&&(!parseD(r.start)||r.start===S.start);
+ S.stops=st;if(parseD(r.start))S.start=r.start;lastGrp=JSON.stringify(grpRoute());
+ if(same)return;optMsg='';update();if(!quiet&&g.by_user&&g.by_user!==ses.id)toast(`${who(g.by_user)} hat die gemeinsame Route geändert`)}
+/* Freunde aus dem Konto in die Mitreisenden-Liste übernehmen */
+function cfOne(r,quiet){if(!r||!okUid(r.id))return false;S.fr=S.fr||[];const rt=r.route||{},v=vRoute(rt.s,rt.cp),i=S.fr.findIndex(f=>f.cl===r.id),old=i>=0?S.fr[i]:null,used=S.fr.map(f=>f.col);
+ const f={id:'c'+r.id.replace(/-/g,'').slice(0,20),cl:r.id,nm:cpClean(r.nm||'',30)||'Freund(in)',s:v.s,cp:v.cp,col:old?old.col:(FCOL.find(c=>!used.includes(c))||FCOL[S.fr.length%FCOL.length]),show:old?old.show:1,at:Date.now()};
+ if(old&&JSON.stringify([old.nm,old.s,old.cp])===JSON.stringify([f.nm,f.s,f.cp]))return false;
+ if(i>=0)S.fr[i]=f;else S.fr.push(f);if(!quiet)toast(old?`${f.nm} hat die Route geändert`:`${f.nm} ist jetzt verbunden 👥`);return true}
+async function cfLoad(){if(!sbOn||!ses||cfBusy)return;cfBusy=true;
+ try{if(!me.code)await profNow();
+  const fs=await sbFetch('/rest/v1/friendships?select=a,b',{},true)||[],ids=fs.map(f=>f.a===ses.id?f.b:f.a).filter(okUid);
+  const rows=ids.length?await sbFetch(`/rest/v1/profiles?select=id,nm,route&id=in.(${ids.join(',')})`,{},true)||[]:[];
+  grps=await sbFetch('/rest/v1/groups?select=id,nm,route,by_user,updated_at&order=updated_at.desc',{},true)||[];
+  const mem=grps.length?await sbFetch(`/rest/v1/group_members?select=group_id,user_id&group_id=in.(${grps.map(g=>g.id).join(',')})`,{},true)||[]:[];
+  gMem={};mem.forEach(m=>(gMem[m.group_id]=gMem[m.group_id]||[]).push(m.user_id));
+  let ch=false;S.fr=S.fr||[];const n0=S.fr.length;S.fr=S.fr.filter(f=>!f.cl||ids.includes(f.cl));if(S.fr.length!==n0)ch=true;
+  const known=new Set(S.fr.filter(f=>f.cl).map(f=>f.cl));rows.forEach(r=>{if(cfOne(r,!liveOk||known.has(r.id)))ch=true});
+  if(S.grp&&!grps.some(g=>g.id===S.grp)){S.grp=null;ch=true}
+  liveOk=true;if(ch)update();const g=grps.find(x=>x.id===S.grp);if(g)grpApply(g,true);
+  if(tdlg.open&&tTab==='fr')tripRender()}
+ catch(e){}finally{cfBusy=false}
+ invDo()}
+/* Einladungen */
+const invUrl=()=>SITE+'#f='+me.code+(S.nm?'.'+b64e(cpClean(S.nm,30)):'');
+async function invite(){if(!ses){adlg.dataset.mode='reg';openAcct();return}
+ if(!S.nm){const n=prompt('Wie sollen dich deine Freunde sehen? (Vorname oder Spitzname)','');if(n===null)return;S.nm=cpClean(n,30);save()}
+ try{await profNow()}catch(e){}if(!me.code){toast('Gerade keine Verbindung. Bitte gleich noch einmal versuchen.');return}
+ await shareLink(invUrl(),`${S.nm} lädt dich in den Reiseatlas ein: Wir sehen unsere Reiserouten gegenseitig, live, und wann wir am selben Ort sind.`,'Einladung in den Reiseatlas')}
+window.invFromHash=()=>{const m=/^#f=([a-f0-9]{12})(?:\.([A-Za-z0-9_-]{1,80}))?$/.exec(location.hash);if(!m)return false;let nm='';try{nm=m[2]?cpClean(b64d(m[2]),30):''}catch(e){}
+ const raw=location.hash.slice(3);try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+ if(!sbOn){toast('Einladungen funktionieren auf dieser Seite noch nicht.');return true}
+ try{localStorage.setItem(INV,JSON.stringify({c:m[1],nm}))}catch(e){}
+ if(ses){invDo();return true}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.ReiseatlasApp;
+ fdlg.querySelector('.fbody').innerHTML=`<p class="fkick">Einladung</p><h2>${nm?esc(nm)+' lädt dich ein':'Du bist eingeladen'}</h2>
+ <p>Verbindet euch im Reiseatlas: Ihr seht die Routen des anderen live auf der Karte, wann ihr am selben Ort seid, und könnt eine gemeinsame Reise planen.</p>
+ <p class="small">Dafür brauchst du ein kostenloses Konto. Deine Freunde sehen nur deinen Namen und die Orte und Daten deiner Route, keine Buchungen.</p>
+ <div class="fbtns"><button class="btn" data-fact="acct">Kostenlos registrieren</button><button class="ghost" data-fact="acctin">Ich habe schon ein Konto</button><button class="ghost" data-fact="x">Später</button></div>
+ ${ios?`<p class="small"><a href="reiseatlas://app/index.html#f=${esc(raw)}">In der Reiseatlas-App öffnen</a></p>`:''}`;
+ if(!fdlg.open)fdlg.showModal();return true};
+fdlg.addEventListener('click',e=>{const b=e.target.closest('[data-fact="acct"],[data-fact="acctin"]');if(!b)return;adlg.dataset.mode=b.dataset.fact==='acct'?'reg':'login';openAcct()});
+async function invDo(){let j=null;try{j=JSON.parse(localStorage.getItem(INV)||'null')}catch(e){}if(!j||!ses||!sbOn)return;localStorage.removeItem(INV);
+ try{if(!me.code)await profNow();const r=await sbFetch('/rest/v1/rpc/add_friend',{method:'POST',body:JSON.stringify({c:j.c})},true),f=r&&r[0];
+  toast(`Du bist jetzt mit ${(f&&f.nm)||j.nm||'deinem Freund'} verbunden 👥`);setTimeout(()=>{cfLoad();openTrip('fr')},300)}
+ catch(e){toast(e.message)}}
+/* Aktionen */
+async function liveUnfriend(f){if(!confirm(`Verbindung mit ${f.nm} trennen? Ihr seht dann eure Routen nicht mehr.`))return;const a=ses.id<f.cl?ses.id:f.cl,b=ses.id<f.cl?f.cl:ses.id;
+ try{await sbFetch(`/rest/v1/friendships?a=eq.${a}&b=eq.${b}`,{method:'DELETE'},true);S.fr=(S.fr||[]).filter(x=>x.cl!==f.cl);update();toast('Verbindung getrennt')}catch(e){toast(e.message)}}
+window.liveUnfriend=liveUnfriend;
+async function gStart(f){if(!S.stops.length){toast('Plane zuerst ein paar Stopps, dann könnt ihr gemeinsam weiterplanen.');return}
+ if(!confirm(`Gemeinsame Reise mit ${f.nm} starten?\n\nDeine aktuelle Route wird die gemeinsame Route. ${f.nm} kann beitreten, danach seht und bearbeitet ihr beide dieselbe Route, live.`))return;
+ try{const id=await sbFetch('/rest/v1/rpc/start_group',{method:'POST',body:JSON.stringify({friend:f.cl,r:grpRoute()})},true);S.grp=id;lastGrp=JSON.stringify(grpRoute());save();await cfLoad();toast(`Gemeinsame Reise gestartet. ${f.nm} sieht sie jetzt unter „Freunde“.`)}catch(e){toast(e.message)}}
+async function gAdd(f){try{await sbFetch('/rest/v1/rpc/add_to_group',{method:'POST',body:JSON.stringify({g:S.grp,friend:f.cl})},true);await cfLoad();toast(`${f.nm} kann jetzt beitreten`)}catch(e){toast(e.message)}}
+function gJoin(g){if(S.stops.length&&!confirm('Deine jetzige Route wird durch die gemeinsame ersetzt. Buchungen und Checkliste bleiben. Beitreten?'))return;
+ S.grp=g.id;lastGrp='';grpApply(g,true);update();toast('Du planst jetzt gemeinsam. Änderungen sehen alle sofort.')}
+async function gLeave(g){if(!confirm('Die gemeinsame Reise verlassen? Deine Route bleibt so, wie sie gerade ist.'))return;
+ try{await sbFetch(`/rest/v1/group_members?group_id=eq.${g.id}&user_id=eq.${ses.id}`,{method:'DELETE'},true);if(S.grp===g.id)S.grp=null;save();await cfLoad();toast('Gemeinsame Reise verlassen')}catch(e){toast(e.message)}}
+tdlg.addEventListener('click',e=>{const b=e.target.closest('[data-live]');if(!b)return;const a=b.dataset.live,f=(S.fr||[]).find(x=>x.cl===b.dataset.u),g=grps.find(x=>x.id===b.dataset.g);
+ if(a==='inv')invite();else if(a==='acct'){adlg.dataset.mode='reg';openAcct()}else if(a==='gstart'&&f)gStart(f);else if(a==='gadd'&&f)gAdd(f);else if(a==='gjoin'&&g)gJoin(g);else if(a==='gleave'&&g)gLeave(g)});
+/* Oberfläche im Tab „Freunde“ */
+window.liveHTML=()=>{if(!sbOn)return '';
+ if(!ses)return `<div class="finv flv"><h3>👥 Live mit Freunden</h3><p class="small">Mit einem kostenlosen Konto lädst du Freunde ein und ihr seht Änderungen an euren Routen sofort. Ihr könnt auch eine gemeinsame Reise planen, die alle bearbeiten.</p><div class="trow"><button class="btn" data-live="acct">Konto erstellen</button></div></div>`;
+ const gs=grps.map(g=>{const ms=(gMem[g.id]||[]).filter(u=>u!==ses.id).map(who),n=(g.route&&g.route.stops||[]).length,mine=S.grp===g.id;
+  return `<div class="fgrp${mine?' on':''}"><b>🧭 Gemeinsame Reise${ms.length?' mit '+esc(ms.join(', ')):''}</b><small>${n} Stopps · zuletzt geändert von ${esc(who(g.by_user))}</small>
+  ${mine?'<p class="small">Verbunden: Jede Änderung an deiner Route sehen alle Mitglieder sofort, und ihre Änderungen erscheinen bei dir.</p>':''}
+  <div class="trow">${mine?'':`<button class="btn sm" data-live="gjoin" data-g="${g.id}">Beitreten</button>`}<button class="ghost sm" data-live="gleave" data-g="${g.id}">Verlassen</button></div></div>`}).join('');
+ return `<div class="finv flv"><h3>👥 Live mit Freunden</h3><p class="small">Lade Freunde ein. Sobald sie annehmen, seht ihr eure Routen gegenseitig, und jede Änderung kommt sofort an. Freunde sehen nur deinen Namen und die Orte und Daten deiner Route, keine Buchungen.</p>
+ <div class="trow"><button class="btn" data-live="inv">Freunde einladen</button>${S.nm?'':'<button class="ghost sm" data-fact="name">Namen festlegen</button>'}</div>${gs}</div>`};
+window.liveCard=f=>{if(!ses)return '';const inG=S.grp&&(gMem[S.grp]||[]).includes(f.cl);
+ return `<div class="trow">${!S.grp?`<button class="ghost sm" data-live="gstart" data-u="${f.cl}">🧭 Gemeinsame Reise starten</button>`:inG?'':`<button class="ghost sm" data-live="gadd" data-u="${f.cl}">🧭 Zur gemeinsamen Reise einladen</button>`}</div>`};
+/* Realtime über WebSocket (Phoenix-Protokoll von Supabase) */
+function rtStart(){if(!sbOn||!ses||rtWs||rtOff||typeof WebSocket==='undefined')return;let ws;
+ try{ws=new WebSocket(SB.url.replace(/^http/,'ws').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB.key)+'&vsn=1.0.0')}catch(e){return}
+ rtWs=ws;const tp='realtime:reiseatlas',send=(topic,event,payload)=>{if(ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++rtRef),join_ref:topic===tp?'1':undefined}))};
+ ws.onopen=async()=>{try{await sbFresh()}catch(e){}if(!ses){ws.close();return}
+  ws.send(JSON.stringify({topic:tp,event:'phx_join',ref:'1',join_ref:'1',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'profiles'},{event:'*',schema:'public',table:'groups'}],private:false},access_token:ses.at}}));
+  clearInterval(rtHb);rtHb=setInterval(async()=>{send('phoenix','heartbeat',{});try{await sbFresh()}catch(e){}if(ses)send(tp,'access_token',{access_token:ses.at})},25000)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.event==='phx_reply'&&m.ref==='1'){window.rtState=m.payload&&m.payload.status;if(m.payload&&m.payload.status==='ok')rtTry=0}
+  if(m.event!=='postgres_changes'||!ses)return;const d=m.payload&&m.payload.data;if(!d)return;const r=d.record||{};
+  if(d.table==='profiles'&&r.id&&r.id!==ses.id){if((S.fr||[]).some(f=>f.cl===r.id)){if(cfOne(r,false)){update();if(tdlg.open&&tTab==='fr')tripRender()}}else cfLoad()}
+  else if(d.table==='groups'){if(r.id&&r.id===S.grp)grpApply(r);else cfLoad()}};
+ ws.onclose=()=>{clearInterval(rtHb);if(rtWs===ws)rtWs=null;if(!rtOff&&ses)setTimeout(rtStart,Math.min(60000,2000*2**rtTry++))};
+ ws.onerror=()=>{}}
+function liveOn(){if(!sbOn||!ses)return;rtOff=false;cfLoad();rtStart();clearInterval(cfPoll);cfPoll=setInterval(()=>{if(document.visibilityState==='visible')cfLoad()},90000)}
+function liveOff(){rtOff=true;clearInterval(cfPoll);clearInterval(rtHb);if(rtWs){try{rtWs.close()}catch(e){}rtWs=null}
+ S.fr=(S.fr||[]).filter(f=>!f.cl);S.grp=null;me={code:'',nm:''};grps=[];gMem={};lastProf='';lastGrp='';liveOk=false;update()}
+window.liveOn=liveOn;window.liveOff=liveOff;
+window.liveSave=()=>{if(!sbOn||!ses)return;profPush();grpPush()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbOn&&ses){cfLoad();if(!rtWs)rtStart()}});
+window.liveDbg=()=>({ses:!!ses,code:me.code,grps:grps.length,ws:rtWs&&rtWs.readyState,rt:window.rtState,fr:(S.fr||[]).filter(f=>f.cl).map(f=>f.nm)});
+
+if(sbOn&&ses){pull(true);liveOn()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbOn&&ses)pull(false)});
 window.addEventListener('online',()=>{if(sbOn&&ses)push(true)});
 acctUI();
