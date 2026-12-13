@@ -377,7 +377,7 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 <section id="route" class="plan band"><div class="wrap">
 <div>
 <h2>Deine Route</h2>
-<p class="lead">Wähl zuerst alle Ziele aus, über die Karte oder die Auswahl rechts. Danach berechnet der Planer, in welcher Reihenfolge sie sich am günstigsten verbinden lassen. Pro Stopp findest du passende Unterkünfte mit deinen Reisedaten.</p>
+<p class="lead">Wähl zuerst alle Ziele aus, über die Karte oder den ＋-Knopf unten auf der Karte. Danach berechnet der Planer, in welcher Reihenfolge sie sich am günstigsten verbinden lassen. Pro Stopp findest du passende Unterkünfte mit deinen Reisedaten.</p>
 <div class="trip">
 <div><label for="start">Reisebeginn</label><input id="start" type="date"></div>
 <div><span class="lab">Reisende</span><div class="step"><button data-act="p-" aria-label="Eine Person weniger">−</button><output class="pers"></output><button data-act="p+" aria-label="Eine Person mehr">+</button></div></div>
@@ -385,19 +385,15 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 <div><label for="mk">Preise ansehen als</label><select id="mk" class="mksel"></select></div>
 <button class="ghost clr" data-act="clear" id="clr">Route leeren</button>
 <div class="opt-box" id="optbox"></div>
-<div class="tquick" aria-label="Meine Reise"><a href="#route" data-act="addp">➕ Ort hinzufügen</a><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a><a href="#freunde" data-act="trip" data-t="fr">👥 Mit Freunden planen</a></div>
+<div class="tquick" aria-label="Meine Reise"><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a><a href="#freunde" data-act="trip" data-t="fr">👥 Mit Freunden planen</a></div>
 <p class="bpnote" id="bpnote"></p>
 </div>
 <ol id="rlist"></ol>
 </div>
 <div class="side">
-<div class="box"><h3>Ort hinzufügen</h3><div class="addrow"><select id="addsel" aria-label="Ort auswählen"></select><button class="btn" data-act="addsel">Hinzufügen</button></div>
-<p class="small" style="margin:10px 0 0">Oder auf der Karte ein Land öffnen und Orte antippen.</p></div>
-<div class="box cpw" id="cpbox"><h3>Eigenen Ort hinzufügen</h3><p class="small" style="margin:0 0 10px">Fehlt ein Ort auf der Karte? Such ihn hier. Er erscheint danach auf der Karte und in deiner Route.</p></div>
+<div hidden><select id="addsel" aria-label="Ort auswählen"></select></div>
+<div class="box cpw" id="cpbox" hidden></div>
 <div class="box tripbox" id="tripmini"></div>
-<div class="box" id="vcheck"></div>
-<div class="box"><h3>Unterkünfte finden</h3><p class="small" style="margin:0 0 10px">Die Links öffnen die Suche mit Ort, Datum und Personenzahl. Gebucht wird direkt beim Anbieter.</p>
-<ul class="notes"><li><b>Booking.com</b>: Hotels, Gästehäuser, freie Stornierung oft möglich</li><li><b>Airbnb</b>: Wohnungen, Villen, Zimmer bei Gastgebern</li><li><b>Agoda</b>: in Asien besonders viele kleine Gästehäuser</li><li><b>Ländervergleich</b>: Unter „Preise ansehen als“ oder bei jeder Etappe und Unterkunft öffnest du dieselbe Suche mit Land und Währung eines anderen Markts. Mit eigenem VPN stellst du es auf dasselbe Land.</li><li><b>Lokal</b>: Traveloka und tiket.com in Indonesien, Gästehäuser vor Ort oder per WhatsApp</li></ul></div>
 </div>
 </div></section>
 
@@ -436,6 +432,11 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 </div>
 </div>
 <div class="res" id="res" aria-live="polite"></div>
+</div>
+<div class="wrap xtra">
+<div class="box" id="vcheck"></div>
+<div class="box"><h3>Unterkünfte finden</h3><p class="small" style="margin:0 0 10px">Die Links öffnen die Suche mit Ort, Datum und Personenzahl. Gebucht wird direkt beim Anbieter.</p>
+<ul class="notes"><li><b>Booking.com</b>: Hotels, Gästehäuser, freie Stornierung oft möglich</li><li><b>Airbnb</b>: Wohnungen, Villen, Zimmer bei Gastgebern</li><li><b>Agoda</b>: in Asien besonders viele kleine Gästehäuser</li><li><b>Ländervergleich</b>: Unter „Preise ansehen als“ oder bei jeder Etappe und Unterkunft öffnest du dieselbe Suche mit Land und Währung eines anderen Markts. Mit eigenem VPN stellst du es auf dasselbe Land.</li><li><b>Lokal</b>: Traveloka und tiket.com in Indonesien, Gästehäuser vor Ort oder per WhatsApp</li></ul></div>
 </div></section>
 <svg class="wave" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--band)" d="M0 0h1440v24c-180 24-360 30-540 14S560 6 380 16 120 40 0 30z"/></svg>
 
@@ -502,6 +503,9 @@ footer p{margin:0;font-size:14px;color:#d5daf7}
 .acp h3{margin:0 0 4px}
 .rmore{display:none}
 @media(max-width:760px){#rlist.fold>li.fx{display:none}#rlist .rmore{display:block;list-style:none;text-align:center;margin:8px 0 4px}}
+.anm{display:flex;gap:10px;align-items:flex-end;margin:14px 0 4px}.anm .tf{flex:1;margin:0}
+.xtra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;margin-top:28px;align-items:start}
+.cost .xtra .box{background:var(--bg);color:var(--ink);box-shadow:0 24px 60px -30px #0a1a3a99}.cost .xtra .small{color:var(--mut)}
 .afr{margin:18px 0 6px;padding:14px 16px;border-radius:20px;background:var(--sky)}.afr h3{margin:0 0 8px}
 .afl{list-style:none;margin:0 0 10px;padding:0}.afl li{display:flex;gap:10px;align-items:center;padding:6px 0}.afl li>i{width:12px;height:12px;border-radius:50%;background:var(--fc);flex:none}.afl b{display:block}.afl small{color:var(--mut)}
 .lpc{display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--ink);max-width:420px}
@@ -1182,9 +1186,9 @@ fillAddsel();
 /* ---------- Eigene Orte: Suche über OpenStreetMap (nur auf Knopfdruck) oder Antippen auf der Karte ---------- */
 const CPX={th:'Koh Kood',vn:'Cao Bang',kh:'Koh Ker',la:'Muang Ngoi',my:'Pulau Redang',sg:'Pulau Ubin',id:'Sumba',ph:'Batanes',bn:'Tutong',tl:'Maubisse'};
 function cpForm(c){return `<form class="cpf addrow" data-c="${c||''}" autocomplete="off" role="search"><input name="q" type="search" enterkeyhint="search" maxlength="60" placeholder="${c?'z. B. '+CPX[c]:'z. B. Koh Kood oder Batanes'}" aria-label="Name des Orts"><button class="btn">Suchen</button></form><button type="button" class="lnkb cpmapb" data-act="cpmap">${c?'Lieber auf der Karte antippen':'Ohne Suche auf der Karte antippen'}</button>`}
-function cpRefresh(){fillAddsel();const L=$('#cplist'),cs=PL.filter(p=>p.cu);L.hidden=!cs.length;
+function cpRefresh(){fillAddsel();const L=$('#cplist'),cs=PL.filter(p=>p.cu);L.hidden=!cs.length;$('#cpbox').hidden=!cs.length;
  L.innerHTML=cs.length?`<li class="cphd">Deine eigenen Orte</li>`+cs.map(p=>`<li><span><b>${p.n}</b> · ${C[p.c].n}</span><button type="button" class="lnkb" data-act="cpshow" data-id="${p.id}">Karte</button><button type="button" class="cpx" data-act="cprm" data-id="${p.id}" aria-label="${p.n} löschen">×</button></li>`).join(''):''}
-$('#cpbox').insertAdjacentHTML('beforeend',cpForm('')+'<div class="cpres" aria-live="polite"></div><ul class="cplist" id="cplist" hidden></ul>');cpRefresh();
+$('#cpbox').insertAdjacentHTML('beforeend','<ul class="cplist" id="cplist" hidden></ul>');cpRefresh();
 const CPC=ORDER.filter(c=>c!=='mm').join(','),NONLAT=/[\u0600-\u06ff\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3000-\u9fff]/;let cpLast=0,cpPick=null;
 const nearOf=(lat,lon,c)=>{let nr=null,nd=1e9;PL.forEach(q=>{if(q.cu||(c&&q.c!==c))return;const d=km({lat,lon},q);if(d<nd){nd=d;nr=q}});return [nr,nd]};
 async function cpSearch(f){const w=f.closest('.cpw'),Rs=w.querySelector('.cpres'),q=cpClean(f.q.value,60);if(q.length<2){f.q.focus();return}
@@ -1676,13 +1680,14 @@ function acctUI(){const b=$('#acctbtn');if(b){b.classList.toggle('in',!!ses);b.s
  const ts=$('#trip .tsync');if(ts)ts.innerHTML=ses?`<span class="dot ${cst}"></span>${CSTT[cst]||'Mit Konto verbunden'}`:`<span><button class="lnkb" data-act="acct">Anmelden</button>, um Route und Buchungen auf allen Geräten zu speichern</span>`;
  if(!adlg.open)return;const el=adlg.querySelector('.abody');
  if(!sbOn){el.innerHTML=`<p>Das Konto ist auf dieser Seite noch nicht eingerichtet. Deine Route und Buchungen werden bis dahin nur in diesem Browser gespeichert.</p><p class="small">Für den Betreiber: Supabase-Projekt anlegen und Projekt-URL und öffentlichen Schlüssel oben im Skript bei <code>SB</code> eintragen (Anleitung in <code>supabase-einrichten.md</code>).</p>`;return}
- if(ses){el.innerHTML=`<p class="aok">Angemeldet als <b>${esc(ses.email||'')}</b></p><p class="astat"><span class="dot ${cst}"></span>${CSTT[cst]||'Verbunden'}</p>${window.acctFriends?acctFriends():''}
+ if(ses){el.innerHTML=`<p class="aok">Angemeldet als <b>${esc(ses.email||'')}</b></p><p class="astat"><span class="dot ${cst}"></span>${CSTT[cst]||'Verbunden'}</p>
+  <form class="anm" data-anm><label class="tf"><span>Dein Name, so sehen dich deine Freunde</span><input name="nm" maxlength="30" autocomplete="nickname" placeholder="Vorname oder Spitzname" value="${esc(S.nm||'')}"></label><button class="btn sm" type="submit">Speichern</button></form>${window.acctFriends?acctFriends():''}
   <p class="small">Route, Buchungen und Checkliste werden automatisch in deinem Konto gespeichert und auf jedem Gerät geladen, auf dem du dich anmeldest.</p>
   <div class="trow"><button class="btn" data-aact="sync">Jetzt abgleichen</button><button class="ghost" data-aact="out">Abmelden</button></div>
   <details class="adel"><summary>Online gespeicherte Daten löschen</summary><p class="small">Löscht deine Reise aus dem Konto. Auf diesem Gerät bleibt sie erhalten. Um das Konto selbst löschen zu lassen, schreib dem Betreiber (siehe Impressum).</p><button class="ghost" data-aact="wipe">Daten im Konto löschen</button></details><p class="amsg" role="status"></p>`;return}
  const reg=adlg.dataset.mode==='reg';
  el.innerHTML=`<p class="small" style="margin-top:0">${reg?'Leg ein kostenloses Konto an. Deine aktuelle Route und Buchungen werden direkt übernommen.':'Melde dich an, um Route, Buchungen und Checkliste auf all deinen Geräten zu haben.'}</p>
- <form class="aform" data-aform><label class="tf"><span>E-Mail</span><input name="email" type="email" autocomplete="email" required></label>
+ <form class="aform" data-aform>${reg?`<label class="tf"><span>Dein Name (für Freunde, freiwillig)</span><input name="nm" maxlength="30" autocomplete="nickname" placeholder="Vorname oder Spitzname" value="${esc(S.nm||'')}"></label>`:''}<label class="tf"><span>E-Mail</span><input name="email" type="email" autocomplete="email" required></label>
  <label class="tf"><span>Passwort${reg?' (mindestens 8 Zeichen)':''}</span><input name="pw" type="password" autocomplete="${reg?'new-password':'current-password'}" minlength="${reg?8:1}" required></label>
  <button class="btn" type="submit">${reg?'Konto erstellen':'Anmelden'}</button></form>
  <p class="amsg" role="status"></p>
@@ -1696,7 +1701,7 @@ adlg.addEventListener('click',async e=>{if(e.target===adlg){adlg.close();return}
   try{await sbFetch(`/rest/v1/trips?user_id=eq.${ses.id}`,{method:'DELETE'},true);localStorage.removeItem(SBL);acctMsg('Die Daten im Konto sind gelöscht. Melde dich ab, damit sie nicht neu gespeichert werden.',true)}catch(err){acctMsg(err.message)}}
  else if(a==='forgot'){const em=adlg.querySelector('[name=email]').value.trim();if(!em){acctMsg('Bitte zuerst deine E-Mail-Adresse eintragen.');return}
   try{await sbFetch('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:em})});acctMsg('Falls es ein Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.',true)}catch(err){acctMsg(err.message)}}});
-adlg.addEventListener('submit',async e=>{const f=e.target.closest('[data-aform]');if(!f)return;e.preventDefault();const reg=adlg.dataset.mode==='reg',email=f.email.value.trim(),password=f.pw.value,btn=f.querySelector('[type=submit]');
+adlg.addEventListener('submit',async e=>{const f=e.target.closest('[data-aform]');if(!f)return;e.preventDefault();if(f.elements.nm&&f.elements.nm.value.trim()){S.nm=cpClean(f.elements.nm.value,30);save()}const reg=adlg.dataset.mode==='reg',email=f.email.value.trim(),password=f.pw.value,btn=f.querySelector('[type=submit]');
  btn.disabled=true;acctMsg(reg?'Konto wird erstellt …':'Anmelden …',true);
  try{const r=reg?await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})}):await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
   if(!r||!r.access_token){acctMsg('Fast geschafft: Bitte bestätige die E-Mail, die wir dir geschickt haben, und melde dich danach an.',true);adlg.dataset.mode='login';btn.disabled=false;return}
@@ -1844,9 +1849,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="addp"
 /* Route auf dem Handy einklappen */
 let rOpen=false;
 const _rr=renderRoute;renderRoute=function(K,sch){_rr(K,sch);rFold()};
-function rFold(){const L=$('#rlist'),n=S.stops.length;if(!L)return;L.classList.toggle('fold',n>4&&!rOpen);const old=L.querySelector('.rmore');if(old)old.remove();
- let k=0;[...L.children].forEach(li=>{const st=li.classList.contains('stop');if(st)k++;li.classList.toggle('fx',st?k>3:k>=3)});
- if(n>4)L.insertAdjacentHTML('beforeend',`<li class="rmore"><button class="ghost sm" data-rfold>${rOpen?'Weniger zeigen ▴':`Alle ${n} Stopps zeigen ▾`}</button></li>`)}
+function rFold(){const L=$('#rlist'),n=S.stops.length;if(!L)return;L.classList.toggle('fold',n>1&&!rOpen);const old=L.querySelector('.rmore');if(old)old.remove();
+ let k=0;[...L.children].forEach(li=>{const st=li.classList.contains('stop');if(st)k++;li.classList.toggle('fx',st?k>1:k>=1)});
+ if(n>1)L.insertAdjacentHTML('beforeend',`<li class="rmore"><button class="ghost sm" data-rfold>${rOpen?'Weniger zeigen ▴':`Alle ${n} Stopps zeigen (${n-1} weitere) ▾`}</button></li>`)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rfold]'))return;rOpen=!rOpen;rFold();if(!rOpen)$('#route').scrollIntoView({behavior:reduce?'auto':'smooth'})});
 /* Aktiver Menüpunkt: wo man gerade ist, ist blau */
 function navSet(){let k='';if(adlg.open)k='acct';else if(tdlg.open)k='reise';else{const y=innerHeight*.35;['route','kosten','laender','hinweise'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<=y&&r.bottom>y)k=id})}
@@ -1854,6 +1859,8 @@ function navSet(){let k='';if(adlg.open)k='acct';else if(tdlg.open)k='reise';els
  document.documentElement.classList.toggle('past',$('#karte').getBoundingClientRect().bottom<60)}
 let navR=0;addEventListener('scroll',()=>{if(!navR)navR=requestAnimationFrame(()=>{navR=0;navSet()})},{passive:true});addEventListener('resize',navSet);
 const navMo=new MutationObserver(navSet);[tdlg,adlg].forEach(d=>navMo.observe(d,{attributes:true,attributeFilter:['open']}));navSet();
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-anm]');if(!f)return;e.preventDefault();const n=cpClean(f.elements.nm.value,30);
+ if(!n){toast('Bitte gib einen Namen ein.');return}S.nm=n;save();if(tdlg.open)tripRender();toast(`Gespeichert: Deine Freunde sehen dich als ${n}.`)});
 /* Freunde im Konto-Fenster */
 window.acctFriends=()=>{if(!window.liveHTML)return '';const F=(S.fr||[]).filter(f=>f.cl);
  return `<div class="afr"><h3>Deine Freunde</h3>${F.length?`<ul class="afl">${F.map(f=>{const st=frStops(f);return `<li style="--fc:${f.col}"><i></i><div><b>${esc(f.nm)}</b><small><span class="flive">● live</span> · ${st.length?`${st.length} Stopps · ${dR(st[0].ci,st[st.length-1].co)}`:'noch keine Route'}</small></div></li>`}).join('')}</ul>`:'<p class="small">Noch niemand verbunden. Lade Freunde ein, dann seht ihr eure Routen gegenseitig, live.</p>'}
