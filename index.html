@@ -326,6 +326,9 @@ h3.sub{font-size:19px;margin:18px 0 8px}
 em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);background:var(--okbg);padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:1px}
 .opt-box{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-radius:22px 26px 20px 28px;background:var(--bg)}.opt-box:empty{display:none}
 .opt-box b{font:600 17px Fraunces,Georgia,serif}.opt-box p{margin:0;flex:1 1 260px;font-size:14px;color:var(--mut)}.opt-box label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;min-height:40px}.opt-box input{width:18px;height:18px;accent-color:var(--blue)}
+.cjump{flex-basis:100%;padding:12px 14px;border-radius:18px;background:#fff4ef;border:1px solid #ffc9b8}
+.cjump b{display:block;font:700 15px/1.35 inherit;color:#a23a1f;margin-bottom:4px}
+.cjump p{margin:0 0 8px;color:var(--ink)}
 .opt-res{flex-basis:100%;margin:0;font-size:14px;font-weight:700;color:var(--ok)}
 #rlist{list-style:none;margin:0;padding:0}
 .stop{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:10px 12px;align-items:center;padding:14px 16px;border-radius:26px 32px 24px 34px;background:var(--card)}
@@ -966,23 +969,32 @@ function priceLine(c){const A=ACC[c];if(!A.p)return '';const [lo,hi]=A.p[S.style
 /* ---------- Günstigste Reihenfolge ---------- */
 let optMsg='';
 function legCost(a,b){const g=legFor(a,b),o=g.o[cheapIdx(g)];return (o[2]+o[3])/2+o[1]*.4}
-function bestOrder(ids,fixStart){const n=ids.length,M=ids.map(a=>ids.map(b=>a===b?0:legCost(a,b)));
+const cbyOn=()=>S.cby!==false;
+/* Länder als zusammenhängende Blöcke: Reihenfolge der Länder nach erstem Auftreten, innerhalb eines Landes bleibt die Reihenfolge */
+function cGroup(arr,key){const order=[...new Set(arr.map(key))];return order.flatMap(c=>arr.filter(x=>key(x)===c))}
+function cJumps(){const seq=S.stops.map(s=>PI[s.id].c),blocks=seq.filter((c,i)=>!i||c!==seq[i-1]);const twice=[...new Set(blocks.filter((c,i)=>blocks.indexOf(c)!==i))];return twice}
+function bestOrder(ids,fixStart){const n=ids.length,cb=cbyOn(),M=ids.map(a=>ids.map(b=>a===b?0:legCost(a,b)+(cb&&PI[a].c!==PI[b].c?1e5:0)));
  const tour=ord=>ord.reduce((s,x,i)=>i?s+M[ord[i-1]][x]:0,0);
  if(n<=13){const F=1<<n,dp=new Float64Array(F*n).fill(Infinity),pr=new Int8Array(F*n).fill(-1);
   for(let i=0;i<n;i++)if(!fixStart||i===0)dp[(1<<i)*n+i]=0;
   for(let m=1;m<F;m++)for(let i=0;i<n;i++){const v=dp[m*n+i];if(v===Infinity||!(m&1<<i))continue;for(let j=0;j<n;j++){if(m&1<<j)continue;const mm=m|1<<j,nv=v+M[i][j];if(nv<dp[mm*n+j]){dp[mm*n+j]=nv;pr[mm*n+j]=i}}}
   let m=F-1,e=0;for(let i=1;i<n;i++)if(dp[m*n+i]<dp[m*n+e])e=i;const ord=[];while(e>=0){ord.push(e);const p=pr[m*n+e];m^=1<<e;e=p}return ord.reverse()}
- let ord=[...Array(n).keys()];let imp=true;
+ let ord=[...Array(n).keys()];if(cb)ord=cGroup(ord,i=>PI[ids[i]].c);let imp=true;
  while(imp){imp=false;for(let i=fixStart?1:0;i<n-1;i++)for(let k=i+1;k<n;k++){const c=ord.slice(0,i).concat(ord.slice(i,k+1).reverse(),ord.slice(k+1));if(tour(c)+1e-9<tour(ord)){ord=c;imp=true}}}
+ if(cb)ord=cGroup(ord,i=>PI[ids[i]].c);
  return ord}
 function transportSum(stops){let t=0;for(let i=0;i<stops.length-1;i++){const g=legFor(stops[i].id,stops[i+1].id);t+=(optOf(g)[2]+optOf(g)[3])/2}return t}
 function optimize(){const fix=$('#fixstart')?.checked!==false,before=transportSum(S.stops);
  const ord=bestOrder(S.stops.map(s=>s.id),fix);S.stops=ord.map(i=>S.stops[i]);S.opt={};
  for(let i=0;i<S.stops.length-1;i++){const g=legFor(S.stops[i].id,S.stops[i+1].id);S.opt[g.k]=cheapIdx(g)}
- const after=transportSum(S.stops);optMsg=`Neu sortiert und überall die günstigste Verbindung gewählt: Transport ca. ${eur(after)} pro Person`+(before-after>1?` (vorher ${eur(before)}).`:'.');update()}
+ const after=transportSum(S.stops);optMsg=`Neu sortiert${cbyOn()&&new Set(S.stops.map(s=>PI[s.id].c)).size>1?', ein Land nach dem anderen,':''} und überall die günstigste Verbindung gewählt: Transport ca. ${eur(after)} pro Person`+(before-after>1?` (vorher ${eur(before)}).`:'.');update()}
+function groupCountries(){S.stops=cGroup(S.stops,s=>PI[s.id].c);optMsg='';update();toast('Länder geordnet: jetzt ein Land nach dem anderen')}
 function renderOpt(){const el=$('#optbox');if(S.stops.length<3){el.innerHTML='';optMsg='';return}
- el.innerHTML=`<b>Alle Ziele gewählt?</b><p>Dann rechnet der Planer die Reihenfolge aus, in der deine Ziele am günstigsten verbunden sind, und wählt pro Etappe die billigste Verbindung.</p><label><input type="checkbox" id="fixstart" ${S.fix!==false?'checked':''}>Ersten Ort als Start behalten</label><button class="btn" data-act="optimize">Günstigste Route berechnen</button>${optMsg?`<p class="opt-res">${optMsg}</p>`:''}`;
- $('#fixstart').addEventListener('change',e=>{S.fix=e.target.checked;save()})}
+ const tw=cJumps(),multi=new Set(S.stops.map(s=>PI[s.id].c)).size>1;
+ el.innerHTML=`${tw.length?`<div class="cjump" role="note"><b>⚠︎ Du reist mehrmals nach ${tw.map(c=>C[c].n).join(' und ')} ein.</b><p>Jede Einreise kostet Zeit an der Grenze und kann ein neues Visum oder eine neue Online-Anmeldung bedeuten. Die visumfreien Tage zählen bei jeder Einreise neu, Thailand erlaubt die visumfreie Einreise über Land aber nur zweimal pro Jahr.</p><button class="ghost sm" data-act="cgroup">Länder ordnen (eins nach dem anderen)</button></div>`:''}
+ <b>Alle Ziele gewählt?</b><p>Dann rechnet der Planer die Reihenfolge aus, in der deine Ziele am günstigsten verbunden sind, und wählt pro Etappe die billigste Verbindung.</p><label><input type="checkbox" id="fixstart" ${S.fix!==false?'checked':''}>Ersten Ort als Start behalten</label>${multi?`<label><input type="checkbox" id="cby" ${cbyOn()?'checked':''}>Ein Land nach dem anderen bereisen (kein Hin und Her über die Grenzen, wichtig für Visa)</label>`:''}<button class="btn" data-act="optimize">Günstigste Route berechnen</button>${optMsg?`<p class="opt-res">${optMsg}</p>`:''}`;
+ $('#fixstart').addEventListener('change',e=>{S.fix=e.target.checked;save()});
+ const cb=$('#cby');if(cb)cb.addEventListener('change',e=>{S.cby=e.target.checked;save()})}
 
 /* ---------- Kosten ---------- */
 function calc(){const per=S.pers,st=S.style,f=per>1?.85:1,byC={};let nights=0,stay=0,trans=0,visa=0;
@@ -1192,7 +1204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="cp"]
  else if(a==='cprm'){const p=PI[b.dataset.id];if(!p||!p.cu)return;S.cp=(S.cp||[]).filter(o=>o.id!==p.id);S.stops=S.stops.filter(x=>x.id!==p.id);cpApply(S.cp);cpRefresh();update();if(sel)renderPanel();toast(`${p.n} gelöscht`)}});
 
 function update(){save();if(window.tripRefresh)setTimeout(tripRefresh,0);$('#bpnote').textContent=S.style===0?'Backpacker: Pro Etappe ist automatisch die günstigste Verbindung gewählt; die Unterkunftssuche zeigt Hostels und günstigste Angebote zuerst. Jede Etappe lässt sich trotzdem umstellen.':'';renderOpt();const K=calc(),sch=schedule();renderRoute(K,sch);renderCost(K);renderSummary(K,sch);drawRoute();drawPins();if(sel&&(tab==='orte'||tab==='schlafen'))renderPanel();$('#start').value=S.start;$('#mk').value=mkOf(S.mk)[0]}
-function addStop(id){const p=PI[id];if(!p||p.c==='mm')return;S.stops.push({id,n:p.nn})}
+function addStop(id){const p=PI[id];if(!p||p.c==='mm')return;const x={id,n:p.nn};let k=-1;if(cbyOn())S.stops.forEach((s,i)=>{if(PI[s.id].c===p.c)k=i});if(k>=0)S.stops.splice(k+1,0,x);else S.stops.push(x)}
 document.addEventListener('click',e=>{const pf=e.target.closest('[data-pl]');if(pf&&e.target.tagName==='IMG'){const f=plist(pf.dataset.pl)[+pf.dataset.k||0];if(f){openGal(f.id,f.k);return}}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i,st=S.stops;
  if(a==='gal'){openGal(b.dataset.id,+b.dataset.k||0);return}
@@ -1212,6 +1224,7 @@ document.addEventListener('click',e=>{const pf=e.target.closest('[data-pl]');if(
  else if(a==='opt'){S.opt[b.dataset.k]=+b.dataset.j;update()}
  else if(a==='clear'){S.stops=[];optMsg='';update()}
  else if(a==='optimize')optimize();
+ else if(a==='cgroup')groupCountries();
  else if(a==='close')reset();
  else if(a==='sheet')sheet(!hero.classList.contains('mini'));
  else if(a==='addsel'){addStop($('#addsel').value);update()}
