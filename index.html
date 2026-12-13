@@ -2,7 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#97a9f0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121a4d">
 <title>Reiseatlas Südostasien</title>
 <meta name="description" content="Interaktiver Reiseplaner für Südostasien mit einer hellen, illustrierten Länderkarte. Ein Klick auf ein Land zeigt Einreise- und Visa-Regeln, Wechselkurse, Impfhinweise, Preise, Unterkünfte und die beliebtesten Reiseziele. Orte lassen sich zu einer eigenen Route verbinden, mit Flug-, Bus- und Fährverbindungen, Unterkunftssuche bei Booking.com, Airbnb und Agoda und einem Kostenrechner. Gestaltet wie eine weiche Lagunenkarte in Türkis, Sand und Koralle.">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -66,7 +68,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </svg>
 
 <style>
-.top{position:fixed;top:12px;left:0;right:0;z-index:30;pointer-events:none}
+.top{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;pointer-events:none}
+.sabar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:29;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .2s;pointer-events:none}
+html.past .sabar{opacity:1}
 .top::before{content:'';position:absolute;left:0;right:0;top:-12px;height:calc(100% + 22px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line);opacity:0;transition:opacity .25s;pointer-events:none}
 .top.solid::before{opacity:1}
 .top.solid .tbar>*{box-shadow:none}
@@ -79,6 +83,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .top nav a:hover{background:var(--sky)}
 @media(max-width:600px){.brand{font-size:15px;padding:7px 12px 7px 9px}.brand span{display:none}.top nav a{padding:7px 10px;font-size:14px}}
 </style>
+<div class="sabar" aria-hidden="true"></div>
 <header class="top"><div class="tbar">
 <a class="brand" href="#karte" aria-label="Reiseatlas Südostasien"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M5 20C9 6 22 3 29 9" fill="none" stroke="#ff6a4d" stroke-width="3" stroke-dasharray="4 3.5" stroke-linecap="round"/><ellipse cx="5" cy="20" rx="4.2" ry="3.6" fill="#2a3fd6"/><ellipse cx="29" cy="9" rx="4" ry="3.6" fill="#2a3fd6"/></svg><span>Reiseatlas Südostasien</span></a>
 <nav aria-label="Hauptnavigation"><a href="#route">Route</a><a href="#reise" id="tripbtn" class="tripbtn" data-act="trip">Meine Reise<i hidden></i></a><a href="#kosten">Kosten</a><a href="#laender">Länder</a><a href="#hinweise">Hinweise</a><button id="acctbtn" class="acctbtn" data-act="acct" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></nav>
@@ -298,7 +303,7 @@ h3.sub{font-size:19px;margin:18px 0 8px}
 <div class="hbot">
 <p class="chip hint"><b>Wohin soll es gehen?</b> Tippe ein Land an.</p>
 <p class="chip legend"><span><i></i>Reiseziel</span><span><i class="r"></i>Stopp deiner Route</span></p>
-<a class="chip" id="sum" href="#route"></a><a class="chip tchip" href="#kalender" data-act="trip" data-t="cal" aria-label="Kalender &amp; Buchungen">📅<span class="tl"> Kalender &amp; Buchungen</span></a>
+<a class="chip" id="sum" href="#route"></a><button class="chip tchip addchip" data-act="addp" aria-label="Ort hinzufügen">＋<span class="tl"> Ort</span></button><a class="chip tchip" href="#kalender" data-act="trip" data-t="cal" aria-label="Kalender &amp; Buchungen">📅<span class="tl"> Kalender &amp; Buchungen</span></a>
 </div>
 <svg class="compass" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/><path d="M30 6l5 24-5 24-5-24z" fill="currentColor" opacity=".25"/><path d="M30 6l5 24h-10z" fill="currentColor"/><path d="M6 30l24-4v8z" fill="currentColor" opacity=".25"/><path d="M54 30l-24 4v-8z" fill="currentColor" opacity=".25"/><text x="30" y="4" font-size="8" font-family="Fraunces,serif" text-anchor="middle" fill="currentColor">N</text></svg>
 <aside id="panel" class="panel" aria-live="polite"></aside>
@@ -380,7 +385,7 @@ em.cheap{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);backgr
 <div><label for="mk">Preise ansehen als</label><select id="mk" class="mksel"></select></div>
 <button class="ghost clr" data-act="clear" id="clr">Route leeren</button>
 <div class="opt-box" id="optbox"></div>
-<div class="tquick" aria-label="Meine Reise"><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a><a href="#freunde" data-act="trip" data-t="fr">👥 Mit Freunden planen</a></div>
+<div class="tquick" aria-label="Meine Reise"><a href="#route" data-act="addp">➕ Ort hinzufügen</a><a href="#kalender" data-act="trip" data-t="cal">📅 Kalender</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="stay">🛏 Unterkunft eintragen</a><a href="#buchungen" data-act="trip" data-t="bk" data-new="flug">✈︎ Flug eintragen</a><a href="#checkliste" data-act="trip" data-t="chk">✓ Checkliste</a><a href="#freunde" data-act="trip" data-t="fr">👥 Mit Freunden planen</a></div>
 <p class="bpnote" id="bpnote"></p>
 </div>
 <ol id="rlist"></ol>
@@ -483,7 +488,28 @@ footer p{margin:0;font-size:14px;color:#d5daf7}
 .aok{font-size:16px}.astat,.tsync{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:14px;margin:4px 0 0}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}.dot.ok{background:var(--ok)}.dot.sync{background:var(--mid);animation:bob 1s infinite}.dot.err,.dot.off{background:var(--bad)}
 .adel{margin-top:16px;font-size:14.5px}.adel summary{cursor:pointer;color:var(--mut);font-weight:700}
-.tripbtn{position:relative;background:var(--blue)!important;color:#fff!important}
+.tripbtn{position:relative}
+.addchip{font-weight:800}
+.addd .fbody{padding-top:20px}.adh{display:flex;align-items:center;justify-content:space-between;gap:10px}.adh h2{margin:0}
+.adx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:16px;color:var(--ink)}
+#aq{width:100%;margin:14px 0 4px;min-height:48px;padding:0 16px;border:1.5px solid var(--line);border-radius:16px;font:500 17px Figtree,sans-serif;background:var(--card);color:var(--ink)}
+#aq:focus{outline:2px solid var(--blue);outline-offset:1px}
+.ahint{margin:2px 2px 8px;color:var(--mut)}
+.alist{list-style:none;margin:0 0 16px;padding:0;max-height:min(46vh,420px);overflow:auto;border-top:1px solid var(--line)}
+.alist li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.alist li>i{width:10px;height:10px;border-radius:50%;flex:none}.alist li>div{flex:1;min-width:0}.alist b{display:block}.alist small{color:var(--mut)}
+.alist .anone{color:var(--mut);font-size:14.5px}
+.acp h3{margin:0 0 4px}
+.rmore{display:none}
+@media(max-width:760px){#rlist.fold>li.fx{display:none}#rlist .rmore{display:block;list-style:none;text-align:center;margin:8px 0 4px}}
+.afr{margin:18px 0 6px;padding:14px 16px;border-radius:20px;background:var(--sky)}.afr h3{margin:0 0 8px}
+.afl{list-style:none;margin:0 0 10px;padding:0}.afl li{display:flex;gap:10px;align-items:center;padding:6px 0}.afl li>i{width:12px;height:12px;border-radius:50%;background:var(--fc);flex:none}.afl b{display:block}.afl small{color:var(--mut)}
+.lpc{display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--ink);max-width:420px}
+.lpc img{width:84px;height:64px;object-fit:cover;border-radius:12px;flex:none;background:var(--sky)}
+.lpi{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;background:var(--sky)}
+.lpt{min-width:0}.tbm .lpc b{color:var(--ink)}.lpt b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.lpt small{color:var(--blue);font-weight:700}
+.top nav a.on,.top nav a.on:hover,.acctbtn.on,.acctbtn.on:hover{background:var(--blue);color:#fff}
+.acctbtn.in.on::after{box-shadow:0 0 0 2px var(--blue)}
 @media(max-width:600px){.top nav a[href="#laender"],.top nav a[href="#hinweise"]{display:none}}
 .tripbtn i{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--coral);color:#fff;font:800 11px/19px Figtree,sans-serif;font-style:normal;text-align:center}
 .tmini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmini span{padding:10px 12px;border-radius:16px;background:var(--bg);font-size:13.5px;color:var(--mut)}.tmini b{display:block;font-size:19px;color:var(--ink)}
@@ -551,6 +577,7 @@ i.st{width:8px;height:8px;border-radius:50%;margin-left:auto}.st.ok{background:v
 <dialog id="trip" class="tdlg" aria-labelledby="ttl"><div class="thd"><div><h2 id="ttl">Meine Reise</h2><p class="tsub"></p><p class="tsync"></p></div><button class="tx" data-tact="close" aria-label="Schließen">×</button></div>
 <div class="ttabs" role="tablist"><button role="tab" data-tt="over">Übersicht</button><button role="tab" data-tt="cal">Kalender</button><button role="tab" data-tt="bk">Buchungen</button><button role="tab" data-tt="chk">Checkliste</button><button role="tab" data-tt="fr">Freunde</button></div>
 <div class="tbody" role="tabpanel"></div></dialog>
+<dialog id="adddlg" class="frd addd" aria-label="Ort hinzufügen"><div class="fbody"><div class="adh"><h2>Ort hinzufügen</h2><button class="adx" data-addx aria-label="Schließen">✕</button></div><input id="aq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ort oder Land suchen, z. B. Hoi An" aria-label="Ort oder Land suchen"><p class="small ahint" id="ahint"></p><ul class="alist" id="alist"></ul><div class="cpw acp"><h3 class="sub">Nicht dabei?</h3><p class="small" style="margin:0 0 10px">Such ihn als eigenen Ort. Er erscheint dann auf der Karte und in deiner Route.</p></div></div></dialog>
 <dialog id="frdlg" class="frd" aria-label="Geteilte Route"><div class="fbody"></div></dialog>
 <script>
 {
@@ -1395,7 +1422,7 @@ function tripMini(){const el=$('#tripmini');if(!el)return;const P=tripPlan(),sum
  el.innerHTML=`<h3>Meine Reise</h3><p class="small" style="margin:0 0 10px">Gebuchte Flüge und Unterkünfte eintragen, Kalender und Checkliste fürs Land.</p>
  <div class="tmini"><span><b class="num">${S.bk.length}</b> Buchungen</span><span><b class="num">${eur(sum)}</b> gebucht</span><span><b class="num">${P.todo.length}</b> offen</span><span><b class="num">${cd}/${cn}</b> Checkliste</span></div>
  <button class="btn" data-act="trip" style="margin-top:12px;width:100%">Meine Reise öffnen</button><div class="trow"><button class="ghost sm" data-act="trip" data-t="cal">📅 Kalender</button><button class="ghost sm" data-act="trip" data-t="bk" data-new="stay">+ Buchung</button><button class="ghost sm" data-act="trip" data-t="chk">✓ Checkliste</button></div>`;
- const hb=$('#tripbtn i');if(hb){hb.textContent=P.todo.length||'';hb.hidden=!P.todo.length}}
+ const hb=$('#tripbtn i');if(hb){hb.textContent=P.todo.length||'';hb.hidden=!P.todo.length;const tb=$('#tripbtn'),tt=P.todo.length?`Meine Reise: ${P.todo.length} ${P.todo.length===1?'Buchung':'Buchungen'} noch offen (Flüge, Unterkünfte, Transporte)`:'Meine Reise';tb.title=tt;tb.setAttribute('aria-label',tt)}}
 window.tripRefresh=()=>{tripMini();if(tdlg.open)tripRender()};
 function openTrip(t,pre){if(t)tTab=t;tEdit=pre||null;tripRender();if(!tdlg.open){tdlg.showModal();const ae=document.activeElement;if(ae&&ae.tagName==='A')ae.blur()}tdlg.querySelector('.tbody').scrollTop=0}
 /* Fenster */
@@ -1435,7 +1462,7 @@ function dayHTML(k,P){const x=P.days[k],st=stayOn(k),bs=bkSorted().filter(b=>b.d
  <div class="trow"><button class="ghost sm" data-tact="new" data-t="stay" data-d="${k}" ${x&&x.p?`data-place="${x.p.id}"`:''}>+ Unterkunft</button><button class="ghost sm" data-tact="new" data-t="flug" data-d="${k}">+ Flug</button><button class="ghost sm" data-tact="new" data-t="trans" data-d="${k}">+ Transport</button><button class="ghost sm" data-tact="new" data-t="act" data-d="${k}">+ Aktivität</button></div>`}
 function bkCard(b,mini){const u=safeUrl(b.url),p=PI[b.place];
  return `<article class="tbk t-${b.t}"><span class="ic">${BT[b.t][1]}</span><div class="tbm"><b>${esc(bkTitle(b))}</b><small>${esc(bkWhen(b))}</small>
- ${!mini?`<small>${[b.t==='flug'&&b.no?esc(b.no):'',b.t==='stay'&&p&&b.name?esc(p.n):'',b.t==='trans'&&b.mode?esc(b.mode):'',b.addr?esc(b.addr):'',b.ref?'Buchungsnr. '+esc(b.ref):''].filter(Boolean).join(' · ')}</small>${b.note?`<small class="nt">${esc(b.note)}</small>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Buchung öffnen ↗</a>`:''}`:''}</div>
+ ${!mini?`<small>${[b.t==='flug'&&b.no?esc(b.no):'',b.t==='stay'&&p&&b.name?esc(p.n):'',b.t==='trans'&&b.mode?esc(b.mode):'',b.addr?esc(b.addr):'',b.ref?'Buchungsnr. '+esc(b.ref):''].filter(Boolean).join(' · ')}</small>${b.note?`<small class="nt">${esc(b.note)}</small>`:''}${u?(window.lpCard?lpCard(b,u):`<a href="${esc(u)}" target="_blank" rel="noopener">Buchung öffnen ↗</a>`):''}`:''}</div>
  <div class="tbr">${b.price?`<b class="num">${b.cur&&b.cur!=='EUR'?esc(fmt(+b.price))+' '+esc(b.cur):eur(+b.price)}</b>${b.cur&&b.cur!=='EUR'?`<small class="num">≈ ${eur(bkEur(b))}</small>`:''}`:''}
  ${!mini?`<button class="paid${b.paid?' on':''}" data-tact="paid" data-id="${b.id}" aria-pressed="${!!b.paid}">${b.paid?'Bezahlt ✓':'Offen'}</button><span class="tbo"><button data-tact="edit" data-id="${b.id}" aria-label="Bearbeiten">✎</button><button data-tact="del" data-id="${b.id}" aria-label="Löschen">🗑</button></span>`:''}</div></article>`}
 function listHTML(){const L=bkSorted(),tot=L.reduce((a,b)=>a+bkEur(b),0);
@@ -1646,10 +1673,10 @@ window.cloudPush=()=>push(false);
 function acctMsg(t,ok){const m=adlg.querySelector('.amsg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!ok)}}
 const CSTT={sync:'Wird gespeichert …',ok:'Online gespeichert ✓',err:'Speichern fehlgeschlagen, neuer Versuch bei der nächsten Änderung',off:'Offline: wird gespeichert, sobald du wieder online bist','':''};
 function acctUI(){const b=$('#acctbtn');if(b){b.classList.toggle('in',!!ses);b.setAttribute('aria-label',ses?'Konto: '+ses.email:'Anmelden');b.title=ses?ses.email+' · '+(CSTT[cst]||''):'Anmelden, um Route und Buchungen zu speichern'}
- const ts=$('#trip .tsync');if(ts)ts.innerHTML=ses?`<span class="dot ${cst}"></span>${CSTT[cst]||'Mit Konto verbunden'}`:`<button class="lnkb" data-act="acct">Anmelden</button>, um Route und Buchungen auf allen Geräten zu speichern`;
+ const ts=$('#trip .tsync');if(ts)ts.innerHTML=ses?`<span class="dot ${cst}"></span>${CSTT[cst]||'Mit Konto verbunden'}`:`<span><button class="lnkb" data-act="acct">Anmelden</button>, um Route und Buchungen auf allen Geräten zu speichern</span>`;
  if(!adlg.open)return;const el=adlg.querySelector('.abody');
  if(!sbOn){el.innerHTML=`<p>Das Konto ist auf dieser Seite noch nicht eingerichtet. Deine Route und Buchungen werden bis dahin nur in diesem Browser gespeichert.</p><p class="small">Für den Betreiber: Supabase-Projekt anlegen und Projekt-URL und öffentlichen Schlüssel oben im Skript bei <code>SB</code> eintragen (Anleitung in <code>supabase-einrichten.md</code>).</p>`;return}
- if(ses){el.innerHTML=`<p class="aok">Angemeldet als <b>${esc(ses.email||'')}</b></p><p class="astat"><span class="dot ${cst}"></span>${CSTT[cst]||'Verbunden'}</p>
+ if(ses){el.innerHTML=`<p class="aok">Angemeldet als <b>${esc(ses.email||'')}</b></p><p class="astat"><span class="dot ${cst}"></span>${CSTT[cst]||'Verbunden'}</p>${window.acctFriends?acctFriends():''}
   <p class="small">Route, Buchungen und Checkliste werden automatisch in deinem Konto gespeichert und auf jedem Gerät geladen, auf dem du dich anmeldest.</p>
   <div class="trow"><button class="btn" data-aact="sync">Jetzt abgleichen</button><button class="ghost" data-aact="out">Abmelden</button></div>
   <details class="adel"><summary>Online gespeicherte Daten löschen</summary><p class="small">Löscht deine Reise aus dem Konto. Auf diesem Gerät bleibt sie erhalten. Um das Konto selbst löschen zu lassen, schreib dem Betreiber (siehe Impressum).</p><button class="ghost" data-aact="wipe">Daten im Konto löschen</button></details><p class="amsg" role="status"></p>`;return}
@@ -1718,7 +1745,7 @@ async function cfLoad(){if(!sbOn||!ses||cfBusy)return;cfBusy=true;
   const known=new Set(S.fr.filter(f=>f.cl).map(f=>f.cl));rows.forEach(r=>{if(cfOne(r,!liveOk||known.has(r.id)))ch=true});
   if(S.grp&&!grps.some(g=>g.id===S.grp)){S.grp=null;ch=true}
   liveOk=true;if(ch)update();const g=grps.find(x=>x.id===S.grp);if(g)grpApply(g,true);
-  if(tdlg.open&&tTab==='fr')tripRender()}
+  if(tdlg.open&&tTab==='fr')tripRender();if(adlg.open)acctUI()}
  catch(e){}finally{cfBusy=false}
  invDo()}
 /* Einladungen */
@@ -1786,7 +1813,7 @@ function rtStart(){if(!sbOn||!ses||rtWs||rtOff||typeof WebSocket==='undefined')r
 function liveOn(){if(!sbOn||!ses)return;rtOff=false;cfLoad();rtStart();clearInterval(cfPoll);cfPoll=setInterval(()=>{if(document.visibilityState==='visible')cfLoad()},90000)}
 function liveOff(){rtOff=true;clearInterval(cfPoll);clearInterval(rtHb);if(rtWs){try{rtWs.close()}catch(e){}rtWs=null}
  S.fr=(S.fr||[]).filter(f=>!f.cl);S.grp=null;me={code:'',nm:''};grps=[];gMem={};lastProf='';lastGrp='';liveOk=false;update()}
-window.liveOn=liveOn;window.liveOff=liveOff;
+window.liveOn=liveOn;window.liveOff=liveOff;window.liveInvite=invite;
 window.liveSave=()=>{if(!sbOn||!ses)return;profPush();grpPush()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbOn&&ses){cfLoad();if(!rtWs)rtStart()}});
 window.liveDbg=()=>({ses:!!ses,code:me.code,grps:grps.length,ws:rtWs&&rtWs.readyState,rt:window.rtState,fr:(S.fr||[]).filter(f=>f.cl).map(f=>f.nm)});
@@ -1797,6 +1824,52 @@ window.addEventListener('online',()=>{if(sbOn&&ses)push(true)});
 acctUI();
 
 tdlg.addEventListener('close',()=>{tEdit=null;if(TH[location.hash.slice(1)])try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
+/* ---------- Handy: Ort hinzufügen, Route einklappen, aktiver Menüpunkt, Freunde im Profil, Linkvorschau ---------- */
+const adlg2=$('#adddlg'),aq=$('#aq'),norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+adlg2.querySelector('.acp').insertAdjacentHTML('beforeend',cpForm('')+'<div class="cpres" aria-live="polite"></div>');
+function addList(){const q=norm(aq.value.trim()),inR=new Set(S.stops.map(s=>s.id)),cs=new Set(S.stops.map(s=>PI[s.id].c));
+ let L=PL.filter(p=>p.c!=='mm');
+ if(q)L=L.filter(p=>norm(p.n).includes(q)||norm(C[p.c].n).includes(q)||norm(C[p.c].en).includes(q));else if(cs.size)L=L.filter(p=>cs.has(p.c));
+ $('#ahint').textContent=q?(L.length?`${L.length} ${L.length===1?'Treffer':'Treffer'}`:''):cs.size?'Orte in deinen Reiseländern. Tipp oben einen Namen ein, um alle zu durchsuchen.':'Tipp einen Ort oder ein Land ein.';
+ $('#alist').innerHTML=L.slice(0,50).map(p=>`<li><i style="background:${CCOL[p.c]}"></i><div><b>${esc(p.n)}</b><small>${C[p.c].n}${p.cu?' · eigener Ort':''}</small></div><button class="addb${inR.has(p.id)?' on':''}" data-aadd="${p.id}" aria-pressed="${inR.has(p.id)}">${inR.has(p.id)?'In Route ✓':'+ Route'}</button></li>`).join('')
+  ||'<li class="anone">Kein Ort gefunden. Unten kannst du ihn als eigenen Ort suchen.</li>'}
+function openAdd(){aq.value='';addList();if(!adlg2.open)adlg2.showModal();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>aq.focus(),30)}
+window.openAdd=openAdd;
+aq.addEventListener('input',addList);
+adlg2.addEventListener('click',e=>{if(e.target===adlg2||e.target.closest('[data-addx]')){adlg2.close();return}
+ if(e.target.closest('[data-act="cpmap"]')){adlg2.close();return}
+ const b=e.target.closest('[data-aadd]');if(!b)return;const id=b.dataset.aadd,j=S.stops.findIndex(s=>s.id===id);
+ if(j>=0)S.stops.splice(j,1);else addStop(id);optMsg='';update();if(sel)renderPanel();addList();toast(`${PI[id].n} ${j>=0?'entfernt':'zur Route hinzugefügt'}`)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="addp"]');if(!b)return;e.preventDefault();e.stopPropagation();openAdd()},true);
+/* Route auf dem Handy einklappen */
+let rOpen=false;
+const _rr=renderRoute;renderRoute=function(K,sch){_rr(K,sch);rFold()};
+function rFold(){const L=$('#rlist'),n=S.stops.length;if(!L)return;L.classList.toggle('fold',n>4&&!rOpen);const old=L.querySelector('.rmore');if(old)old.remove();
+ let k=0;[...L.children].forEach(li=>{const st=li.classList.contains('stop');if(st)k++;li.classList.toggle('fx',st?k>3:k>=3)});
+ if(n>4)L.insertAdjacentHTML('beforeend',`<li class="rmore"><button class="ghost sm" data-rfold>${rOpen?'Weniger zeigen ▴':`Alle ${n} Stopps zeigen ▾`}</button></li>`)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rfold]'))return;rOpen=!rOpen;rFold();if(!rOpen)$('#route').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+/* Aktiver Menüpunkt: wo man gerade ist, ist blau */
+function navSet(){let k='';if(adlg.open)k='acct';else if(tdlg.open)k='reise';else{const y=innerHeight*.35;['route','kosten','laender','hinweise'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<=y&&r.bottom>y)k=id})}
+ document.querySelectorAll('.top nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));$('#acctbtn').classList.toggle('on',k==='acct');
+ document.documentElement.classList.toggle('past',$('#karte').getBoundingClientRect().bottom<60)}
+let navR=0;addEventListener('scroll',()=>{if(!navR)navR=requestAnimationFrame(()=>{navR=0;navSet()})},{passive:true});addEventListener('resize',navSet);
+const navMo=new MutationObserver(navSet);[tdlg,adlg].forEach(d=>navMo.observe(d,{attributes:true,attributeFilter:['open']}));navSet();
+/* Freunde im Konto-Fenster */
+window.acctFriends=()=>{if(!window.liveHTML)return '';const F=(S.fr||[]).filter(f=>f.cl);
+ return `<div class="afr"><h3>Deine Freunde</h3>${F.length?`<ul class="afl">${F.map(f=>{const st=frStops(f);return `<li style="--fc:${f.col}"><i></i><div><b>${esc(f.nm)}</b><small><span class="flive">● live</span> · ${st.length?`${st.length} Stopps · ${dR(st[0].ci,st[st.length-1].co)}`:'noch keine Route'}</small></div></li>`}).join('')}</ul>`:'<p class="small">Noch niemand verbunden. Lade Freunde ein, dann seht ihr eure Routen gegenseitig, live.</p>'}
+ <div class="trow"><button class="btn sm" data-live="inv">Freunde einladen</button>${F.length?'<button class="ghost sm" data-live="frtab">Gemeinsame Tage ansehen</button>':''}</div></div>`};
+adlg.addEventListener('click',e=>{const b=e.target.closest('[data-live]');if(!b)return;if(b.dataset.live==='frtab'){adlg.close();openTrip('fr')}else if(b.dataset.live==='inv'&&window.liveInvite)liveInvite()});
+/* Linkvorschau für Buchungen: Anbieter, Titel und Vorschaubild der verlinkten Seite */
+const LPN={'booking.com':'Booking.com','airbnb':'Airbnb','agoda':'Agoda','hostelworld':'Hostelworld','expedia':'Expedia','hotels.com':'Hotels.com','trip.com':'Trip.com','12go':'12Go','bookaway':'Bookaway','getyourguide':'GetYourGuide','klook':'Klook','viator':'Viator','lufthansa':'Lufthansa','airasia':'AirAsia','thaiairways':'Thai Airways','vietnamairlines':'Vietnam Airlines','vietjet':'VietJet Air','emirates':'Emirates','qatarairways':'Qatar Airways','singaporeair':'Singapore Airlines','condor':'Condor','turkishairlines':'Turkish Airlines','check24':'Check24','opodo':'Opodo','kiwi.com':'Kiwi.com','skyscanner':'Skyscanner','google.':'Google'};
+const lpHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}},lpName=h=>{for(const k in LPN)if(h.includes(k))return LPN[k];return h};
+const lpBusy=new Set();
+async function lpFetch(id){const b=S.bk.find(x=>x.id===id),u=b&&safeUrl(b.url);if(!u||!sbOn||lpBusy.has(id))return;lpBusy.add(id);
+ let d={};try{const r=await fetch(SB.url.replace(/\/$/,'')+'/functions/v1/link-preview?u='+encodeURIComponent(u),{headers:{apikey:SB.key}});if(r.ok)d=await r.json()}catch(e){}
+ const x=S.bk.find(y=>y.id===id);if(!x||safeUrl(x.url)!==u)return;
+ x.pv={u,img:/^https:\/\/[^\s"'<>]+$/.test(d.img||'')?d.img:'',title:/^(weiterleitung|redirect|just a moment|access denied|attention|robot|captcha|403|404)/i.test(d.title||'')?'':cpClean(d.title||'',120),at:Date.now()};save();if(tdlg.open)tripRender()}
+window.lpCard=(b,u)=>{const pv=b.pv&&b.pv.u===u?b.pv:null,h=lpHost(u);if(!pv||(!pv.img&&!pv.title&&Date.now()-pv.at>7*864e5))setTimeout(()=>lpFetch(b.id),50);
+ return `<a class="lpc" href="${esc(u)}" target="_blank" rel="noopener">${pv&&pv.img?`<img src="${esc(pv.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="lpi" aria-hidden="true">${BT[b.t][1]}</span>`}<span class="lpt"><b>${esc(pv&&pv.title||'Buchung öffnen')}</b><small>${esc(lpName(h))} ↗</small></span></a>`};
+
 update();renderPanel();fromHash();appSync(true);
 }
 </script>
