@@ -246,6 +246,18 @@ dialog{overscroll-behavior:contain}
 .conv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px;padding:10px 14px;border-radius:24px;background:var(--card)}
 .conv input{width:7em;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg)}
 .conv output{font-weight:800;font-size:18px}
+.conv .cvc{font-weight:700;color:var(--muted,#5b6b7a);min-width:2.6em}
+.cvsw{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:20px;line-height:1;cursor:pointer;color:var(--blue)}
+.cvsw:hover{background:var(--sky)}
+.cvsw:focus-visible,.cvb select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.conv{display:grid;grid-template-columns:minmax(0,1.35fr) auto 44px minmax(0,1fr) auto;gap:6px 8px}
+.conv input{width:100%;min-width:0;padding:0 10px}
+.conv output{overflow-wrap:anywhere;text-align:right}
+.conv .cvc{min-width:0}
+.conv .cvb{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;margin-top:4px}
+.cvb select{flex:1;min-width:0}
+.cvb select{min-height:40px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg);max-width:100%}
+.rate .inv{flex-basis:100%;font-weight:600}
 .bud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
 .bud div{padding:12px 8px;border-radius:22px 18px 24px 20px;background:var(--card);text-align:center}
 .bud b{display:block;font:700 21px/1.2 Fraunces,Georgia,serif;color:var(--blue)}
@@ -1399,7 +1411,7 @@ function cpApply(list){for(let i=PL.length-1;i>=0;i--)if(PL[i].cu){delete PI[PL[
 function load(){try{const s=JSON.parse(localStorage.getItem(LSK));if(s&&Array.isArray(s.stops)){cpApply(s.cp);s.stops=s.stops.filter(x=>PI[x.id]&&!OFFC.has(PI[x.id].c));if(!parseD(s.start))s.start=defStart();return s}}catch(e){}return null}
 let lastJ=null;function save(){const j=JSON.stringify(tripData()),ch=lastJ!==null&&j!==lastJ;if(ch)S.ts=Date.now();lastJ=j;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(ch&&window.cloudPush)cloudPush();if(window.liveSave)liveSave();if(window.appSync)appSync()}
 let S=load()||{stops:[],opt:{},pers:2,style:1,flight:800,buf:10,start:defStart()};
-let sel=null,tab='einreise',conv=50;
+let sel=null,tab='einreise',conv=50,cvDir=0,cvBase='EUR';try{cvBase=localStorage.getItem('reiseatlas-cvb')||'EUR'}catch(e){}
 
 function km(a,b){const dLa=(b.lat-a.lat)*R,dLo=(b.lon-a.lon)*R;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 function gpath(a,b){if(a===b)return [];const seen={[a]:[]},q=[a];while(q.length){const g=q.shift();for(const k in ADJ){const [x,y]=k.split('|'),n=x===g?y:y===g?x:null;if(n&&!(n in seen)){seen[n]=[...seen[g],ADJ[k]];if(n===b)return seen[n];q.push(n)}}}return null}
@@ -1605,8 +1617,8 @@ function renderPanel(){const el=$('#panel');
  const T={einreise:'Einreise',orte:'Orte',schlafen:'Unterkünfte',geld:'Geld',gesundheit:'Gesundheit'};
  let body='';
  if(tab==='einreise')body=`<dl class="dl">${X.entry.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Ausreise</dt><dd>${X.exit}</dd></dl>${(X.links.length||AA[sel])?`<div class="links">${AA[sel]&&!X.links.some(l=>l[1].includes('auswaertiges-amt'))?`<a href="${AA[sel][0]}" target="_blank" rel="noopener">Auswärtiges Amt: ${X.n}</a>`:''}${X.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`:''}${AA[sel]?`<p class="aast">Mit dem Auswärtigen Amt abgeglichen am ${AA_CHK} (dortiger Stand: gültig seit ${AA[sel][1]}). Vor der Reise dort noch einmal nachsehen.</p>`:''}`;
- else if(tab==='geld')body=X.rate?`<p class="rate"><b class="num">1 € ≈ ${rateTxt(sel)}</b><span class="small">Mittelkurs, Ende Nov./Anfang Dez. 2026</span></p>${X.usd?`<p class="small" style="margin:0 0 8px">${X.usd}</p>`:''}
- <div class="conv"><label for="cv">Euro</label><input id="cv" type="number" min="0" step="10" inputmode="decimal" value="${conv}"><span>≈</span><output id="cvo" class="num"></output></div>
+ else if(tab==='geld')body=X.rate?`<p class="rate"><b class="num">1 € ≈ ${rateTxt(sel)}</b><span class="small">Mittelkurs, Ende Nov./Anfang Dez. 2026</span>${(()=>{const u=X.rate<5?1:10**Math.ceil(Math.log10(X.rate)),g=v=>v.toLocaleString('de-DE',{maximumFractionDigits:2});return `<span class="small inv num">${fmt(u)} ${X.cur} ≈ ${g(u/X.rate)} €${X.cur==='USD'?'':` ≈ ${g(u*cvRate('USD')/X.rate)} US-Dollar`}</span>`})()}</p>${X.usd?`<p class="small" style="margin:0 0 8px">${X.usd}</p>`:''}
+ <div class="conv" role="group" aria-label="Währungsrechner"><input id="cv" type="number" min="0" step="any" inputmode="decimal" aria-label="Betrag" aria-describedby="cvA"><span class="cvc" id="cvA"></span><button type="button" class="cvsw" id="cvs" aria-label="Richtung tauschen" title="Richtung tauschen">⇄</button><output id="cvo" class="num" for="cv" aria-live="polite"></output><span class="cvc" id="cvB"></span><label class="cvb small">Umrechnen mit <select id="cvb">${[...cvMap()].filter(([k])=>k!==X.cur).map(([k,[n]])=>`<option value="${k}"${k===cvBase?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <h3 class="sub">Tagesbudget pro Person</h3><div class="bud">${STY.map((n,i)=>`<div><b class="num">${X.bud[i]} €</b><span>${n}</span></div>`).join('')}</div>
  <h3 class="sub">Typische Preise</h3><dl class="dl">${X.prices.map(([a,b])=>`<dt>${a}</dt><dd class="num">${b}</dd>`).join('')}</dl><p class="small">Richtwerte, geschätzt. Geld am besten am Automaten abheben oder in der Stadt tauschen, nicht am Flughafen.</p>`
   :`<p class="alert voll">Wegen der Reisewarnung keine Preis- und Kursangaben. Offizieller Kurs und Marktkurs des Kyat weichen stark voneinander ab.</p>`;
@@ -1620,7 +1632,17 @@ function renderPanel(){const el=$('#panel');
  const bp=PL.find(p=>p.c===sel&&IMG[p.id]);el.classList.toggle('hasban',!!bp);
  const mini=hero.classList.contains('mini');el.innerHTML=`<button class="grab" data-act="sheet" aria-expanded="${!mini}" aria-label="${mini?'Länderinfos ausklappen':'Länderinfos einklappen, Karte größer zeigen'}"><i></i></button><button class="pclose" data-act="close" aria-label="Schließen">×</button>${bp?`<figure class="pban" data-pl="c:${sel}" data-k="0">${navHTML(PL.filter(p=>p.c===sel&&IMG[p.id]).length,{lab:reasonOf(bp.id),main:true})}<img src="${imgSrc(bp.id)}" alt="${esc(bp.n)}, ${X.n}" decoding="async" width="640" height="427"><span class="pname">${esc(bp.n)}</span>${capHTML(bp.id)}</figure>`:''}<div class="phd"><h2>${X.n}</h2>${badge(sel)}</div><p class="meta">Hauptstadt ${X.cap} · ${X.curN} · Beste Reisezeit: ${X.best}</p>${X.warn?`<p class="alert ${X.warn[0]}">${X.warn[1]}</p>`:''}
  <div class="tabs" role="tablist">${Object.entries(T).map(([k,v])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${k===tab}">${v}</button>`).join('')}</div><div role="tabpanel">${body}</div>`;
- const cv=$('#cv');if(cv){const upd=()=>{conv=Math.max(0,+cv.value||0);const v=conv*X.rate;$('#cvo').textContent=(v<100?v.toLocaleString('de-DE',{maximumFractionDigits:2}):fmt(v))+' '+X.cur};cv.addEventListener('input',upd);upd()}}
+ const cv=$('#cv');if(cv){const sb=$('#cvb');if(!sb.querySelector(`option[value="${cvBase}"]`))cvBase=sb.value;
+  const r=()=>X.rate/cvRate(cvBase),nice=v=>v>=100?Math.round(v):Math.round(v*100)/100,
+   fm=v=>v<100?v.toLocaleString('de-DE',{maximumFractionDigits:v&&v<.1?4:2}):fmt(v);
+  const upd=()=>{const a=Math.max(0,+cv.value||0);conv=cvDir?a/r():a;$('#cvo').textContent=fm(cvDir?a/r():a*r())};
+  const draw=()=>{$('#cvA').textContent=cvDir?X.cur:cvBase;$('#cvB').textContent=cvDir?cvBase:X.cur;cv.value=nice(cvDir?conv*r():conv);upd()};
+  cv.addEventListener('input',upd);
+  $('#cvs').addEventListener('click',()=>{cvDir=1-cvDir;draw();cv.focus()});
+  sb.addEventListener('change',()=>{const a=+cv.value||0;cvBase=sb.value;try{localStorage.setItem('reiseatlas-cvb',cvBase)}catch(e){}if(cvDir)conv=a/r();draw()});
+  draw()}}
+function cvRate(k){return k==='EUR'?1:(Object.values(C).find(Y=>Y.cur===k&&Y.rate)||{rate:1}).rate}
+function cvMap(){const m=new Map([['EUR',['Euro',1]],['USD',['US-Dollar',cvRate('USD')]]]);ORDER.forEach(c=>{const Y=C[c];if(Y.rate&&!m.has(Y.cur))m.set(Y.cur,[Y.curN.replace(/ \(.*\)$/,'')+' ('+Y.n+')',Y.rate])});return m}
 
 /* ---------- Tabelle, Auswahl ---------- */
 $('#tbody').innerHTML=ORDER.map(c=>{const X=C[c];return `<tr><td><button class="lnk" data-act="selgo" data-c="${c}">${X.n}</button></td><td data-l="Visum">${X.visa==='warn'?'<span class="bd bad">Reisewarnung</span>':X.vs}</td><td data-l="Vorab online">${X.pre}</td><td data-l="1 € ≈" class="num">${rateTxt(c)}</td><td data-l="Budget pro Tag" class="num">${X.bud?X.bud[0]+'–'+X.bud[2]+' €':'–'}</td><td data-l="Beste Reisezeit">${X.best}</td></tr>`}).join('');
