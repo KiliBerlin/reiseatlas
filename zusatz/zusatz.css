@@ -1,0 +1,68 @@
+/* Reiseatlas-Zusatz: nutzt die Farben der Seite, mit Ersatzwerten für Länderseiten und Globus */
+.z-in{--zi:var(--ink,#161c45);--zm:var(--mut,#565c86);--zl:var(--line,#dfe3f7);--zb:var(--blue,#2a3fd6);--zc:var(--card,#f3f4fe)}
+.z-in h3{font-size:19px;margin:20px 0 6px}
+.z-in>h3:first-child{margin-top:4px}
+.z-in ul.z-l{margin:0;padding-left:19px;font-size:15px}
+.z-in ul.z-l li{margin:6px 0}
+.z-in .z-k{font-size:13px;line-height:1.5;color:var(--zm);margin:14px 0 0}
+.z-in a{color:var(--zb)}
+.z-karte{padding:14px 16px;border-radius:18px;background:var(--zc);margin:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.z-karte b,.z-z{display:block}
+.z-karte a{font-weight:700}
+.z-tel{white-space:nowrap;padding:5px 0;font-weight:700;font-variant-numeric:tabular-nums}
+.z-rot{background:var(--badbg,#fde8e4);color:var(--bad,#8c1a10)}
+.z-rot a{color:inherit}
+.z-in details{border-top:1px dashed var(--zl);margin-top:14px}
+.z-in summary{cursor:pointer;font-weight:700;color:var(--zb);padding:12px 0}
+.z-satz{width:100%;border-collapse:collapse;font-size:15px}
+.z-satz th,.z-satz td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--zl);font-weight:400}
+.z-satz th{color:var(--zm);width:38%}
+.z-satz small{display:block;color:var(--zm)}
+.z-klima{margin:6px 0 18px}
+.z-klima h4{margin:0 0 6px;font:700 15px/1.3 Figtree,system-ui,sans-serif}
+.z-kt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;font-variant-numeric:tabular-nums}
+.z-kt th,.z-kt td{text-align:center;padding:3px 0;font-weight:400}
+.z-kt thead th{color:var(--zm);font-size:12.5px}
+.z-kt .z-gut{background:var(--okbg,#dff3e2);color:var(--ok,#1d6b3a);font-weight:700}
+.z-kt .z-r i{display:block;width:62%;margin:0 auto;border-radius:3px 3px 0 0;background:#5d86e8}
+.z-kt .z-r td{height:46px;vertical-align:bottom;padding:0}
+.z-kt .z-mm td{color:var(--zm);font-size:11px}
+.z-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.z-knopf{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--blue,#2a3fd6);color:var(--bg,#fff);font:inherit;font-weight:700;cursor:pointer}
+.z-knopf.z-hell{background:transparent;color:var(--ink,#161c45);border:1px solid var(--line,#dfe3f7)}
+.z-knopf[disabled]{opacity:.6;cursor:default}
+.z-reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#zplan p{margin:0 0 10px}
+.z-dlg{width:min(720px,100vw);max-width:none;height:min(860px,94vh);height:min(860px,94dvh);max-height:none;padding:0;border:0;border-radius:28px;background:var(--bg,#fff);color:var(--ink,#161c45)}
+.z-dlg::backdrop{background:rgba(10,18,58,.5)}
+.z-dkopf{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:var(--bg,#fff);border-bottom:1px solid var(--line,#dfe3f7)}
+.z-dkopf h2{margin:0;font-size:25px}
+.z-dkopf button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card,#f3f4fe);color:inherit;font-size:22px;line-height:1;cursor:pointer;flex:none}
+.z-dinh{padding:6px 22px 28px}
+.z-haken{list-style:none;margin:0;padding:0}
+.z-haken label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line,#dfe3f7);cursor:pointer;font-size:15.5px;line-height:1.45}
+.z-haken input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue,#2a3fd6)}
+.z-haken small{display:block;color:var(--mut,#565c86);font-size:13.5px}
+.z-haken input:checked+span{opacity:.6;text-decoration:line-through}
+.z-haken .z-eilig{color:var(--bad,#8c1a10);font-weight:700}
+/* Länderseiten */
+.z-seite .z-in{max-width:860px}
+.z-seite .z-in .z-karte{background:#f3f4fe}
+.z-seite.sand .z-in .z-karte,.z-seite.sand .z-in{--zc:#fff9ea;--zl:rgba(22,28,69,.16)}
+.z-seite.sand .z-in .z-karte:not(.z-rot){background:#fff9ea}
+.z-seite .z-in ul.z-l,.z-seite .z-in .z-karte{font-size:17px}
+.z-seite .z-kt{font-size:14px}
+/* Globus */
+.z-monat{position:absolute;z-index:2;top:calc(max(14px,env(safe-area-inset-top)) + 58px);left:max(14px,env(safe-area-inset-left));padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.z-monat select{min-height:40px;border:0;border-radius:99px;background:#eef0fe;color:inherit;font:inherit;padding:0 10px;cursor:pointer}
+.z-erg{position:absolute;z-index:2;top:calc(max(14px,env(safe-area-inset-top)) + 114px);left:max(14px,env(safe-area-inset-left));width:min(250px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(24,35,143,.13);font-size:14.5px;padding:0 16px}
+.z-erg[hidden]{display:none}
+.z-erg summary{cursor:pointer;padding:11px 0;font-weight:600}
+.z-erg summary i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#a9d99b;margin-right:7px}
+.z-erg div{max-height:min(320px,38vh);overflow:auto;padding-bottom:12px}
+.z-erg a{display:block;padding:6px 0;color:#2a3fd6;text-decoration:none}
+.z-erg a:hover{text-decoration:underline}
+.ein .z-monat,.ein .z-erg{display:none}
+@media(max-width:720px){.hatk .z-monat,.hatk .z-erg{display:none}}
+@media(max-width:600px){.z-dlg{width:100vw;height:100vh;height:100dvh;border-radius:0}.z-kt{font-size:11px}.z-kt thead th{font-size:11.5px}.z-seite .z-kt{font-size:11.5px}}
+@media print{.z-reihe{display:none}}
