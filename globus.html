@@ -114,7 +114,7 @@ function pfad(r){if(!r.sicht)return;const o=r.xy,R=R0*zo;cx.moveTo(o[0],o[1]);
 function rand(r,q){if(!r.sicht)return;const o=r.xy,v=r.v,p=q.p,fein=r===q.f;let auf=false;
   for(let i=0;i<=r.n;i++){const e=i%r.n,h=r.sicht===1&&r.h&&r.h[e];let s=h;if(!s&&q.saum&&i){const a=(i-1),lo=Math.abs(Math.atan2(v[3*e+1],v[3*e])/Q),l2=Math.abs(Math.atan2(v[3*a+1],v[3*a])/Q);s=(lo>179.9&&l2>179.9)||v[3*e+2]<-.9999||v[3*a+2]<-.9999}
     if(s){auf=false;if(!h){cx.moveTo(o[2*e],o[2*e+1]);auf=true}}else if(auf)cx.lineTo(o[2*e],o[2*e+1]);else{cx.moveTo(o[2*e],o[2*e+1]);auf=true}}}
-const FARBE={atlas:'#f8ecd0',info:'#ecd5cd',rest:'#e3e5ef',hov:'#ffe4b3',akt:'#ffd08f'};
+const FARBE={atlas:'#f8ecd0',gut:'#a9d99b',still:'#f3efe6',info:'#ecd5cd',rest:'#e3e5ef',hov:'#ffe4b3',akt:'#ffd08f'};
 let wartet=false;const neu=()=>{if(!wartet){wartet=true;requestAnimationFrame(()=>{wartet=false;male()})}};
 function male(){dreh();ox=W/2+zx;oy=H/2+zy;const R=R0*zo;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
   // Kugel
@@ -131,12 +131,12 @@ function male(){dreh();ox=W/2+zx;oy=H/2+zy;const R=R0*zo;cx.setTransform(DPR,0,0
   cx.lineJoin='round';cx.beginPath();for(const s of S)if(s[0].rang<9||s[1].g>1||fein)pfad(s[2]);
   const b=Math.min(1.5,.75+zo*.07)*Math.max(.7,R0/330);cx.strokeStyle='rgba(199,208,249,.75)';cx.lineWidth=13*b;cx.stroke();cx.strokeStyle='#d6ddfb';cx.lineWidth=6*b;cx.stroke();
   // Land
-  const gr={rest:[],info:[],atlas:[],hov:[],akt:[]};for(const s of S){const l=s[0];gr[l===akt?'akt':l===hov?'hov':!l.I?'rest':l.I.off?'info':'atlas'].push(s)}
+  const gr={rest:[],info:[],atlas:[],gut:[],still:[],hov:[],akt:[]};for(const s of S){const l=s[0];gr[l===akt?'akt':l===hov?'hov':!l.I?'rest':l.I.off?'info':l.I.zz===1?'gut':l.I.zz===0?'still':'atlas'].push(s)}
   for(const k in gr)if(gr[k].length){cx.beginPath();gr[k].forEach(s=>pfad(s[2]));cx.fillStyle=FARBE[k];cx.fill('evenodd')}
   cx.strokeStyle='#fff';cx.lineWidth=Math.min(1.6,.7+zo*.08);cx.beginPath();for(const s of S)rand(s[2],s[1]);cx.stroke();
   if(akt){cx.beginPath();gr.akt.forEach(s=>rand(s[2],s[1]));cx.strokeStyle='#2a3fd6';cx.lineWidth=2;cx.stroke()}
   // Winzige Länder als Punkt
-  for(const l of LN)if(l.c&&l.gr*R*Q<9){const p=pro(l.lab);if(p[2]>.05){cx.beginPath();cx.arc(p[0],p[1],3.4,0,7);cx.fillStyle=FARBE[l===akt?'akt':l.I.off?'info':'atlas'];cx.fill();cx.strokeStyle=l===akt?'#2a3fd6':'#8a6f3d';cx.lineWidth=1.3;cx.stroke()}}
+  for(const l of LN)if(l.c&&l.gr*R*Q<9){const p=pro(l.lab);if(p[2]>.05){cx.beginPath();cx.arc(p[0],p[1],3.4,0,7);cx.fillStyle=FARBE[l===akt?'akt':l.I.off?'info':l.I.zz===1?'gut':l.I.zz===0?'still':'atlas'];cx.fill();cx.strokeStyle=l===akt?'#2a3fd6':'#8a6f3d';cx.lineWidth=1.3;cx.stroke()}}
   // Route
   if(ROUTE.length>1){cx.strokeStyle='#ff6a4d';cx.lineWidth=2.6;cx.setLineDash([7,6]);cx.lineCap='round';cx.beginPath();
     for(let i=1;i<ROUTE.length;i++){const a=ROUTE[i-1].v,c=ROUTE[i].v;let auf=false;for(let t=0;t<=32;t++){const p=pro(gc(a,c,t/32));if(p[2]<0){auf=false;continue}auf?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);auf=true}}cx.stroke();cx.setLineDash([]);cx.lineCap='butt'}
@@ -238,5 +238,6 @@ if(EIN)addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const
 regMark('');groesse();(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>neu());if(EIN)sag({t:'da'});else ausHash();
 })();
 </script>
+<script src="zusatz/zusatz.js" defer></script>
 </body>
 </html>
