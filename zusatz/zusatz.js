@@ -333,7 +333,7 @@ async function offline(knopf) {
   knopf.disabled = true; meld.textContent = 'Wird gespeichert …';
   try {
     await navigator.serviceWorker.register(WURZEL + 'sw.js', { scope: WURZEL }); await navigator.serviceWorker.ready;
-    const C = await caches.open('ra-reise-1'), u = p => new URL(p, WURZEL).href, muss = [u('./'), u('zusatz/zusatz.js'), u('zusatz/zusatz.css'), u('zusatz/daten.json')], kann = new Set(['globus.html', 'favicon.svg', 'fonts/fonts.css'].map(u));
+    const C = await caches.open('ra-reise-1'), u = p => new URL(p, WURZEL).href, muss = [u('./'), u('zusatz/zusatz.js'), u('zusatz/zusatz.css'), u('zusatz/daten.json')], kann = new Set(['globus.html', 'favicon.svg', 'fonts/fonts.css', 'planer/planer.js', 'planer/planer.css'].map(u));
     const hol = async a => { const x = await fetch(a, { cache: 'no-cache' }); if (!x.ok) throw new Error(a); await C.put(a, x.clone()); return x; };
     for (const a of muss) await hol(a);
     const ids = new Set(r.stops.map(s => s.id));
