@@ -913,7 +913,8 @@ kh:{n:'Kambodscha',en:'Cambodia',slug:'kambodscha',cap:'Phnom Penh',cur:'KHR',cu
  mal:'In Wald- und Grenzgebieten im Norden und Osten. Phnom Penh, Siem Reap und Angkor gering.',vac:'Japanische Enzephalitis und Tollwut bei längeren Aufenthalten auf dem Land.',sos:'117 Polizei · 119 Rettung'},
 la:{n:'Laos',en:'Laos',slug:'laos',cap:'Vientiane',cur:'LAK',curN:'Kip',rate:24800,sym:'₭',lab:[20.0,102.9],visa:'voa',days:30,fee:37,vs:'nötig, ca. 40–50 USD',pre:'Ankunftskarte, opt. E-Visum',
  entry:[['Visum','Nötig. Visum bei Ankunft an Flughäfen und vielen Landgrenzen (ca. 40 USD, 2 Passbilder) oder vorab E-Visum (ca. 50 USD). 30 Tage.'],['Vorab','Ankunftskarte ist Pflicht. Bei Einreise mit dem Zug aus China nur mit vorab beantragtem E-Visum.'],['Reisepass','Mindestens 6 Monate gültig.'],['Nachweise','Rück- oder Weiterreiseticket kann verlangt werden.']],
- exit:'Überziehen kostet üblicherweise 10 USD pro Tag.',links:[['E-Visum (offiziell)','https://laoevisa.gov.la']],best:'Nov–Feb',bud:[28,50,110],
+ exit:'Überziehen kostet üblicherweise 10 USD pro Tag.',links:[['E-Visum (offiziell)','https://laoevisa.gov.la']],
+ warn:['teil','Das Auswärtige Amt empfiehlt, Fahrten in die Provinzen Bokeo (dort liegt Huay Xai) und Sainyabuli sowie in die Nähe der Grenze zu Kambodscha (nahe den 4000 Inseln) zu vermeiden. Im Osten des Landes nur auf markierten Wegen gehen, dort liegen noch Blindgänger.'],best:'Nov–Feb',bud:[28,50,110],
  prices:[['Nudelsuppe','30.000–50.000 ₭'],['Beerlao im Restaurant','25.000–35.000 ₭'],['Hostelbett','120.000–200.000 ₭'],['Doppelzimmer Mittelklasse','500.000–900.000 ₭']],
  mal:'Vor allem im ländlichen Süden und in Waldgebieten. Vientiane und Luang Prabang gering.',vac:'Japanische Enzephalitis und Tollwut bei Aufenthalten auf dem Land.',sos:'1191 Polizei · 1195 Rettung'},
 au:{n:'Australien',en:'Australia',slug:'australien',cap:'Canberra',cur:'AUD',curN:'Australische Dollar',rate:1.66,sym:'A$',lab:[-24.5,134],visa:'voa',days:90,ext:{fee:125,t:'Australien: mehr als 3 Monate am Stück, vorab ein Visitor-Visum (Subclass 600, gebührenpflichtig) beantragen.'},fee:0,vs:'eVisitor, kostenlos, 3 Monate',pre:'eVisitor (Subclass 651)',
@@ -6589,8 +6590,8 @@ window.RA={PL,PI,C,IMG,PT,OFFC,imgSrc,credit,km,P,rgOf,EUC,apPL,legFor,bestOrder
  ort:()=>openAdd(),reise:t=>openTrip(t),konto:()=>openAcct()};
 const plC=()=>{$('.plchip').hidden=!!S.stops.length};{const u0=update;update=function(){u0.apply(this,arguments);plC()};plC()}
 let plLade=null;
-function planerAuf(d){if(!plLade){const l=document.createElement('link');l.rel='stylesheet';l.href='planer/planer.css?v=44470a';const css=new Promise(r=>{l.onload=l.onerror=r});document.head.append(l);
-  plLade=Promise.all([css,new Promise((r,x)=>{const s=document.createElement('script');s.src='planer/planer.js?v=44470a';s.onload=r;s.onerror=()=>{plLade=null;s.remove();x()};document.head.append(s)})])}
+function planerAuf(d){if(!plLade){const l=document.createElement('link');l.rel='stylesheet';l.href='planer/planer.css?v=422199';const css=new Promise(r=>{l.onload=l.onerror=r});document.head.append(l);
+  plLade=Promise.all([css,new Promise((r,x)=>{const s=document.createElement('script');s.src='planer/planer.js?v=422199';s.onload=r;s.onerror=()=>{plLade=null;s.remove();x()};document.head.append(s)})])}
  plLade.then(()=>{if(d===true||!document.querySelector('dialog[open]')&&!sel&&scrollY<innerHeight)raPlaner(d===true)}).catch(()=>{if(d===true)toast('Der Planer konnte nicht geladen werden. Prüf deine Verbindung.')})}
 /* Beim ersten Besuch: nur ohne gespeicherte Reise und nicht, wenn jemand über einen Link gezielt etwas öffnet */
 if(!S.stops.length&&!(S.bk&&S.bk.length)&&!(S.rts&&S.rts.length)&&!ses&&!location.hash){let neu=true;try{neu=!localStorage.getItem('reiseatlas-planer')}catch(e){}if(neu)setTimeout(()=>planerAuf(false),900)}
