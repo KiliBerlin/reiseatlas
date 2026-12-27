@@ -5606,12 +5606,14 @@ const homeL=()=>{$('#flh').textContent=homeT()};homeL();
 $('#home').addEventListener('change',e=>{homeK=e.target.value;try{localStorage.setItem('reiseatlas-home',homeK)}catch(x){}homeL();update()});
 $('#mk').addEventListener('change',e=>{S.mk=e.target.value;update()});
 {const ids=PL.filter(p=>IMG[p.id]);let n=0;$('#credits').innerHTML=ids.map(p=>`<li><b>${esc(p.n)}</b>: `+[IMG[p.id],...(GAL[p.id]||[]).map(g=>[g[0],g[1],g[2],g[4]])].map(m=>{n++;return `<a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[0])}</a> (${m[3]?`<a href="${esc(m[3])}" target="_blank" rel="noopener">${esc(m[1])}</a>`:esc(m[1])})`}).join(', ')+'</li>').join('');$('#crsum').textContent=`Alle ${n} Fotos mit Urheber und Lizenz`}
-const pv=$('#pv'),canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;let pvId=null;
+const pv=$('#pv');let pvId=null;
 function hidePv(){pv.classList.remove('show');pvId=null}
-function showPv(g){const p=PI[g.dataset.id];if(!p)return;const hr=hero.getBoundingClientRect(),cr=g.querySelector('circle').getBoundingClientRect(),inR=g.classList.contains('in');
- if(pvId!==p.id){pv.innerHTML=`${IMG[p.id]?`<img src="${imgSrc(p.id)}" alt="">`:''}<div><b>${esc(p.n)}</b><span>${OFFC.has(p.c)?'Reisewarnung':inR?'In deiner Route · Klick entfernt':'Klick: zur Route hinzufügen'}</span>${IMG[p.id]?`<small>${credit(p.id)}</small>`:''}</div>`;pvId=p.id}
- const w=210,h=pv.offsetHeight||200,cx=cr.left+cr.width/2-hr.left,top=cr.top-hr.top;let x=Math.min(Math.max(cx-w/2,10),hr.width-w-10),y=top-h-12;if(y<70)y=cr.bottom-hr.top+12;
+/* Vorschau an einem Punkt zeigen: x, oben, unten in Fensterkoordinaten. Auf der Karte und auf dem Globus */
+function pvAt(p,inR,x0,o,u,fremd){const hr=hero.getBoundingClientRect(),k=p.id+(inR?1:0)+(fremd?1:0);
+ if(pvId!==k){pv.innerHTML=`${IMG[p.id]?`<img src="${imgSrc(p.id)}" alt="" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><span>${OFFC.has(p.c)?'Reisewarnung':fremd?'Klick: '+esc(C[p.c].n)+' öffnen':inR?'In deiner Route · Klick entfernt':'Klick: zur Route hinzufügen'}</span>${IMG[p.id]?`<small>${credit(p.id)}</small>`:''}</div>`;pvId=k}
+ const w=210,h=pv.offsetHeight||200,x=Math.min(Math.max(x0-hr.left-w/2,10),hr.width-w-10);let y=o-hr.top-h-12;if(y<70)y=u-hr.top+12;
  pv.style.left=x+'px';pv.style.top=y+'px';pv.classList.add('show')}
+function showPv(g){const p=PI[g.dataset.id];if(!p)return;const cr=g.querySelector('circle').getBoundingClientRect();pvAt(p,g.classList.contains('in'),cr.left+cr.width/2,cr.top,cr.bottom)}
 
 function fillAddsel(){const e=$('#addsel'),v=e.value;e.innerHTML=ORDER.filter(c=>!OFFC.has(c)).map(c=>`<optgroup label="${C[c].n}">${PL.filter(p=>p.c===c).map(p=>`<option value="${p.id}">${p.n}${p.cu?' (eigener Ort)':''}</option>`).join('')}</optgroup>`).join('');if(v&&PI[v])e.value=v}
 fillAddsel();
@@ -5707,9 +5709,9 @@ lands.forEach(p=>{p.addEventListener('click',e=>{e.stopPropagation();if(moved||p
 /* Liegen Orte dicht beieinander, gilt immer der Punkt, der dem Mauszeiger am nächsten ist */
 function pinAt(e){const m=svg.getScreenCTM();if(!m)return null;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let bd=1e9,g=null;gP.querySelectorAll('.pin').forEach(n=>{const c=n.firstElementChild,d=Math.hypot(c.getAttribute('cx')-q.x,c.getAttribute('cy')-q.y);if(d<bd){bd=d;g=n}});return g}
 let pinN=null;
-function pinHov(e){const on=e&&!drag&&e.pointerType!=='touch'&&!cpPick&&e.target.closest&&e.target.closest('.pin'),lab=on&&e.target.tagName==='text',g=on?lab?on:pinAt(e):null;
+function pinHov(e){if(e&&drag&&e.pointerType!=='touch'&&!e.buttons)endPt({type:'pointercancel',pointerType:e.pointerType});const on=e&&!drag&&e.pointerType!=='touch'&&!cpPick&&e.target.closest&&e.target.closest('.pin'),lab=on&&e.target.tagName==='text',g=on?lab?on:pinAt(e):null;
  if(g!==pinN){if(pinN)pinN.classList.remove('nr');pinN=g;if(g)g.classList.add('nr')}
- if(!canHover)return;if(g&&!svg.classList.contains('moving'))showPv(g);else hidePv()}
+ if(g&&!svg.classList.contains('moving'))showPv(g);else hidePv()}
 svg.addEventListener('pointermove',pinHov);svg.addEventListener('pointerleave',()=>pinHov(null));svg.addEventListener('pointerdown',()=>pinHov(null));svg.addEventListener('wheel',()=>pinHov(null),{passive:true});
 $('#panel').addEventListener('scroll',e=>{const P0=e.currentTarget,h=P0.querySelector('.phd');P0.classList.toggle('scr',!!h&&P0.scrollTop>h.offsetTop+10)},{passive:true});
 /* Nach dem Klick auf der Karte zeigt das Fenster den passenden Ort */
@@ -6556,7 +6558,7 @@ if(!REGB[REG]){const gs=new Set(S.stops.map(s=>PI[s.id]&&PI[s.id].c).filter(Bool
 const glF=$('#gl'),glB=$('#glbtn');let glOn=false,glOk=false;
 const glP=m=>{if(glOn&&glOk)glF.contentWindow.postMessage(m,'*')};
 const glR=()=>glP({t:'route',o:S.stops.map(s=>PI[s.id]).filter(Boolean).map(p=>[p.id,p.lat,p.lon])});
-function glSet(on){if(on===glOn)return;glOn=on;hero.classList.toggle('glob',on);glF.hidden=!on;glB.setAttribute('aria-pressed',String(on));glB.title=on?'Karte anzeigen':'Globus anzeigen';glB.setAttribute('aria-label',glB.title);
+function glSet(on){if(on===glOn)return;glOn=on;hidePv();hero.classList.toggle('glob',on);glF.hidden=!on;glB.setAttribute('aria-pressed',String(on));glB.title=on?'Karte anzeigen':'Globus anzeigen';glB.setAttribute('aria-label',glB.title);
  try{localStorage.setItem('reiseatlas-gl',on?'1':'0')}catch(e){}
  if(on){if(!glF.src)glF.src='globus.html?ein';else{glR();glP({t:'land',c:sel,g:REG})}}else{zoomTo(boxFor(sel));declutter()}}
 glB.addEventListener('click',()=>glSet(!glOn));
@@ -6566,6 +6568,7 @@ addEventListener('message',e=>{if(e.source!==glF.contentWindow||!e.data)return;c
  else if(m.t==='land'&&C[m.c]){if(m.c!==sel)select(m.c)}
  else if(m.t==='zu'){if(sel)reset()}
  else if(m.t==='tip')tip(String(m.x))
+ else if(m.t==='hov'){const p=PI[m.id],r=glF.getBoundingClientRect();if(p&&isFinite(m.x)&&isFinite(m.y))pvAt(p,S.stops.some(q=>q.id===p.id),r.left+m.x,r.top+m.y-9,r.top+m.y+9,p.c!==sel);else hidePv()}
  else if(m.t==='ort'&&PI[m.id]&&!OFFC.has(PI[m.id].c)){const before=S.stops.map(x=>({...x})),j=S.stops.findIndex(s=>s.id===m.id);if(j>=0)S.stops.splice(j,1);else addStop(m.id);update();renderPanel();toast(`${PI[m.id].n} ${j>=0?'entfernt':'zur Route ✓'}`,before)}});
 const _sg=select;select=function(c){const r=_sg(c);if(C[c])glP({t:'land',c});return r};
 const _rg=reset;reset=function(){const r=_rg();glP({t:'land',c:null});return r};

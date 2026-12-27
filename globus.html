@@ -150,7 +150,7 @@ function schrift(R){const belegt=[],frei=(x,y,w,h)=>{for(const b of belegt)if(x<
   const text=(t,x,y,f,farbe,halo)=>{cx.font=f;cx.strokeStyle=halo;cx.lineWidth=4;cx.strokeText(t,x,y);cx.fillStyle=farbe;cx.fillText(t,x,y)};
   const z=zo*R0/330;
   // Orte erst aus der Nähe
-  const orte=[];if(z>2.6||akt&&z>1.9)for(const o of ORT){if(!(akt&&akt.c===o.c)&&z<5)continue;const p=pro(o.v);if(p[2]<.1||p[0]<-20||p[1]<-20||p[0]>W+20||p[1]>H+20)continue;orte.push([o,p,akt&&akt.c===o.c]);}
+  const orte=[];if(z>2.6||akt)for(const o of ORT){if(!(akt&&akt.c===o.c)&&z<5)continue;const p=pro(o.v);if(p[2]<.1||p[0]<-20||p[1]<-20||p[0]>W+20||p[1]>H+20)continue;orte.push([o,p,akt&&akt.c===o.c]);}
   const K=[];for(const l of LN){const p=pro(l.lab);if(p[2]<.22||p[0]<0||p[1]<0||p[0]>W||p[1]>H)continue;
     const px=l.gr*R*Q;let w=px+(l.c?60:0)+(l===akt?9999:0)+(l===hov?999:0)-l.rang*6;if(!l.c&&(px<70||z<1.5))continue;if(l.c&&px<26&&z<1.35&&l!==akt&&l!==hov)continue;K.push([w,l,p,px])}
   K.sort((a,b)=>b[0]-a[0]);
@@ -162,7 +162,7 @@ function schrift(R){const belegt=[],frei=(x,y,w,h)=>{for(const b of belegt)if(x<
 /* ---------- Bewegen ---------- */
 let flugId=0;const halt=()=>{flugId++;vx=vy=0},klemm=()=>{phi=Math.max(-85,Math.min(85,phi));lam=((lam+540)%360)-180;zo=Math.max(.8,Math.min(ZMAX,zo))};
 let vx=0,vy=0;
-function flug(lo,la,z,ms=1100){halt();const id=flugId,a={lam,phi,zo,zx,zy},dl=((lo-lam+540)%360)-180,[nx,ny]=versatz(),t0=performance.now();z=Math.min(ZMAX,z);
+function flug(lo,la,z,ms=1100){vorschau();halt();const id=flugId,a={lam,phi,zo,zx,zy},dl=((lo-lam+540)%360)-180,[nx,ny]=versatz(),t0=performance.now();z=Math.min(ZMAX,z);
   const weit=Math.hypot(dl*Math.cos(la*Q),la-phi),tief=Math.max(.75,Math.min(a.zo,z)*(weit>35?.8:1)),bogen=weit>20&&Math.min(a.zo,z)>1.1;
   if(ruhig.matches)ms=1;
   (function schritt(t){if(id!==flugId)return;const u=Math.min(1,Math.max(0,(t-t0)/ms)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;lam=a.lam+dl*e;phi=a.phi+(la-a.phi)*e;
@@ -170,22 +170,26 @@ function flug(lo,la,z,ms=1100){halt();const id=flugId,a={lam,phi,zo,zx,zy},dl=((
 const versatz=()=>EIN?(akt?(W>=900?[-Math.min(235,W*.2),0]:klein?[0,-20]:[0,-H*.25]):[0,W<900?0:6]):akt?(schmal()?[0,-H*.2]:W>960?[-Math.min(170,W*.12),0]:[-90,0]):[0,schmal()?-10:8];
 const P=new Map();let start=null,letzt=0,spann=0;
 const zoomUm=(f,x,y)=>{const a=umk(x,y),z=Math.max(.8,Math.min(ZMAX,zo*f));if(z===zo)return;zo=z;dreh();if(a&&f>1||a&&zo>1.15){const b=umk(x,y);if(b){let d=a[0]-b[0];d=((d+540)%360)-180;if(Math.abs(d)<60){lam+=d;phi+=a[1]-b[1]}}}klemm();neu()};
-cv.addEventListener('pointerdown',e=>{halt();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);letzt=e.timeStamp;if(P.size===1)start=[e.offsetX,e.offsetY,e.timeStamp];else start=null;spann=0;zuErg()});
-cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p){const l=treffer(e.offsetX,e.offsetY);if(l!==hov){hov=l;cv.classList.toggle('hand',!!l);neu()}return}
+/* Foto-Vorschau: der Ort unter der Maus geht an die Karte, die das Bild zeigt */
+let ho='';function ortUnter(x,y){let b=null,bd=13;for(const o of ROUTE){const p=pro(o.v),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.04&&d<bd){bd=d;b=[o,p]}}
+  const z=zo*R0/330;if(z>2.6||akt)for(const o of ORT){const a=akt&&akt.c===o.c;if(!a&&z<5)continue;const p=pro(o.v),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.1&&d<bd){bd=d;b=[o,p]}}return b}
+function vorschau(b){const id=b?b[0].id:'';if(!EIN||id===ho)return;ho=id;sag(b?{t:'hov',id,x:b[1][0],y:b[1][1]}:{t:'hov'})}
+cv.addEventListener('pointerdown',e=>{vorschau();halt();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);letzt=e.timeStamp;if(P.size===1)start=[e.offsetX,e.offsetY,e.timeStamp];else start=null;spann=0;zuErg()});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p){if(e.pointerType!=='touch')vorschau(ortUnter(e.offsetX,e.offsetY));const l=treffer(e.offsetX,e.offsetY);if(l!==hov){hov=l;cv.classList.toggle('hand',!!l);neu()}return}
   const nx=e.offsetX,ny=e.offsetY;
   if(P.size===2){const[a,b]=[...P.entries()].map(([id,q])=>id===e.pointerId?[nx,ny]:q),d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(spann)zoomUm(d/spann,mx,my);spann=d;P.set(e.pointerId,[nx,ny]);return}
   if(start&&Math.hypot(nx-start[0],ny-start[1])<5)return;if(start){start=null;P.set(e.pointerId,[nx,ny]);cv.classList.add('zieht');regMark('');return}
   const k=57.3/(R0*zo),dx=-(nx-p[0])*k/Math.max(.35,Math.cos(phi*Q)),dy=(ny-p[1])*k,dt=Math.max(1,e.timeStamp-letzt);lam+=dx;phi+=dy;vx=.6*vx+.4*dx/dt;vy=.6*vy+.4*dy/dt;letzt=e.timeStamp;P.set(e.pointerId,[nx,ny]);klemm();neu()});
 const los=e=>{if(!P.delete(e.pointerId))return;cv.classList.remove('zieht');spann=0;if(start&&e.type==='pointerup'&&e.timeStamp-start[2]<600){const l=treffer(e.offsetX,e.offsetY);start=null;const oo=EIN&&akt&&ortBei(e.offsetX,e.offsetY);if(oo){sag({t:'ort',id:oo.id});return}l?zeige(l,e.pointerType!=='mouse'||!akt||l!==akt):schliesse();return}
   if(P.size)return;if(e.timeStamp-letzt<60&&Math.hypot(vx,vy)>.004&&!ruhig.matches){const id=++flugId;let t0=performance.now();(function rutsch(t){if(id!==flugId)return;const dt=Math.min(40,Math.max(0,t-t0));t0=t;lam+=vx*dt;phi+=vy*dt;const f=Math.pow(.995,dt);vx*=f;vy*=f;klemm();male();if(Math.hypot(vx,vy)>.0015/zo)requestAnimationFrame(rutsch)})(t0)}};
-cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);cv.addEventListener('pointerleave',()=>{if(hov&&!P.size){hov='';neu()}});
-cv.addEventListener('wheel',e=>{if(EIN&&!e.ctrlKey&&!e.metaKey){sag({t:'tip',x:'Zum Zoomen Strg + Mausrad, zwei Finger oder + und −'});return}e.preventDefault();halt();zoomUm(Math.exp(-Math.max(-90,Math.min(90,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0032)),e.offsetX,e.offsetY);regMark('')},{passive:false});
+cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);cv.addEventListener('pointerleave',()=>{vorschau();if(hov&&!P.size){hov='';neu()}});
+cv.addEventListener('wheel',e=>{vorschau();if(EIN&&!e.ctrlKey&&!e.metaKey){sag({t:'tip',x:'Zum Zoomen Strg + Mausrad, zwei Finger oder + und −'});return}e.preventDefault();halt();zoomUm(Math.exp(-Math.max(-90,Math.min(90,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0032)),e.offsetX,e.offsetY);regMark('')},{passive:false});
 cv.addEventListener('keydown',e=>{const s=14/zo,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(k){halt();lam+=k[0];phi+=k[1];klemm();neu()}else if(e.key==='+'||e.key==='=')flug(lam,phi,zo*1.5,250);else if(e.key==='-')flug(lam,phi,Math.max(.8,zo/1.5),250);else if(e.key==='Escape')schliesse();else return;e.preventDefault()});
 $('.zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(b)flug(lam,phi,Math.max(.8,zo*b.dataset.z),350)});
 
 /* ---------- Land treffen ---------- */
 function imRing(p,x,y){let i=false;for(let a=0,b=p.length-2;a<p.length;b=a,a+=2){const ay=p[a+1],by=p[b+1];if(ay>y!==by>y&&x<(p[b]-p[a])*(y-ay)/(by-ay)+p[a])i=!i}return i}
-function ortBei(x,y){let b=null,bd=15;if(zo*R0/330>1.9)for(const o of ORT)if(o.c===akt.c){const p=pro(o.v),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.1&&d<bd){bd=d;b=o}}return b}
+function ortBei(x,y){let b=null,bd=zo*R0/330>1.9?15:9;for(const o of ORT)if(o.c===akt.c){const p=pro(o.v),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.1&&d<bd){bd=d;b=o}}return b}
 function treffer(x,y){let best=null,bd=1e9;
   for(const l of LN)if(l.c&&l.gr*R0*zo*Q<26){const p=pro(l.lab),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.05&&d<13&&d<bd){bd=d;best=l}}if(best)return best;
   if(zo*R0/330>1.9)for(const o of ORT){const p=pro(o.v),d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.1&&d<14&&d<bd&&(zo*R0/330>5||akt&&akt.c===o.c)){bd=d;best=VON[o.c]}}if(best)return best;
