@@ -34,7 +34,9 @@ const art = p => PT[p.id] || 'O';
 /* ---------- Bewertung ---------- */
 /* Länder, von denen das Auswärtige Amt ganz oder für nicht notwendige Reisen abrät oder zu besonderer Vorsicht rät: nie vorschlagen, auf der Karte bleiben sie wählbar. Bei der wöchentlichen Prüfung mitpflegen. */
 const NICHT = new Set(['il', 'jo', 'ae', 'qa', 'pk', 'bd', 'pg']);
-const ZIELE = PL.filter(p => !p.cu && !NICHT.has(p.c) && !RA.OFFC.has(p.c) && p.nn > 0 && !(C[p.c].warn && C[p.c].warn[0] === 'voll'));
+/* Einzelne Orte in Gebieten, die man laut Auswärtigem Amt meiden soll (Laos: Bokeo, Grenze zu Kambodscha) */
+const NICHT_ORT = new Set(['hxai', 'dd']);
+const ZIELE = PL.filter(p => !p.cu && !NICHT_ORT.has(p.id) && !NICHT.has(p.c) && !RA.OFFC.has(p.c) && p.nn > 0 && !(C[p.c].warn && C[p.c].warn[0] === 'voll'));
 const ALLE = (L => [new Set(L.map(p => p.c)).size, L.length])(PL.filter(p => !p.cu && !RA.OFFC.has(p.c)));
 const LAND = {}; ZIELE.forEach(p => (LAND[p.c] = LAND[p.c] || []).push(p));
 const start = () => RA.home() || { n: 'Deutschland', lat: 50.1, lon: 8.6 };
